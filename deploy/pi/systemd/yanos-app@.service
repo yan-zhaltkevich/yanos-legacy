@@ -1,0 +1,49 @@
+[Unit]
+Description=YanOS project %i
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+# Command, limits and restart policy come from yanos-app@<name>.service.d/10-yanos.conf (yanos-apply).
+DynamicUser=yes
+# one user per project (without this every instance shares the dynamic user "yanos-app")
+User=yp-%i
+StateDirectory=yanos/%i
+WorkingDirectory=/opt/yanos/current/projects/%i
+EnvironmentFile=/etc/yanos/run/%i.env
+EnvironmentFile=-/etc/yanos/secrets/%i.env
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=15
+
+# Sandbox
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateUsers=yes
+ProtectProc=invisible
+ProcSubset=pid
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+InaccessiblePaths=-/etc/yanos/secrets -/etc/yanos/run -/etc/yanos/cloudflared -/var/lib/yanos/core -/opt/myob
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

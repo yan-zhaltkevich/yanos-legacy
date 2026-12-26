@@ -1,0 +1,296 @@
+# The five games (chess, checkers, backgammon, solitaire, sudoku): en | ru | uk | pl (optional) | en for YanOS (optional)
+# "p:" lines are texts with changing parts {1}, {2}… (see build_hand.py)
+1 deal | 1 раздача | 1 роздача
+1 suit | 1 масть | 1 масть
+2 suits | 2 масти | 2 масті
+4 suits | 4 масти | 4 масті
+40-move rule | Правило 40 ходов | Правило 40 ходів
+A backgammon — triple stakes. | Бэкгаммон — тройная ставка. | Бекгемон — потрійна ставка.
+A capture is available, so it has to be played. | Есть взятие — бить обязательно. | Є взяття — бити обов'язково.
+A count on each key of how many are left. | На каждой клавише — сколько цифр осталось. | На кожній клавіші — скільки цифр лишилося.
+A gammon — double stakes. | Марс — двойная ставка. | Марс — подвійна ставка.
+A new best time. | Новый рекорд времени. | Новий рекорд часу.
+A single game. | Одна партия. | Одна партія.
+Apply it | Применить | Застосувати
+Backgammon | Нарды | Нарди
+Backgammon board | Доска для нард | Дошка для нардів
+Bank | Банк | Банк
+Best | Рекорд | Рекорд
+Bishop | Слон | Слон
+Blitz | Блиц | Бліц
+Box/line reduction | Блок/линия | Блок/лінія
+Building the daily puzzle… | Готовим задачу дня… | Готуємо задачу дня…
+Bullet | Пуля | Куля
+Cancelled. | Отменено. | Скасовано.
+Capture available — the jump must continue. | Есть взятие — нужно бить дальше. | Є взяття — треба бити далі.
+Casual game | Обычная партия | Звичайна партія
+Cells filled | Заполнено клеток | Заповнено клітинок
+Check as I go | Проверять сразу | Перевіряти одразу
+Check. | Шах. | Шах.
+Checkers | Шашки | Шашки
+Checkers board | Доска для шашек | Дошка для шашок
+Checkmate — the computer has no escape. | Мат — компьютеру некуда деться. | Мат — комп'ютерові нікуди подітися.
+Checkmate — your king is trapped. | Мат — ваш король в ловушке. | Мат — ваш король у пастці.
+Chess | Шахматы | Шахи
+Chess board | Шахматная доска | Шахова дошка
+Choose a game | Выберите игру | Виберіть гру
+Clean | Чисто | Чисто
+Color and clock apply to games you create, not ones you join. | Цвет и часы действуют для созданных вами игр, а не для тех, куда вы присоединились. | Колір і годинник діють для створених вами ігор, а не для тих, до яких ви приєдналися.
+Color and clock take effect when a new game starts. | Цвет и часы применятся в новой партии. | Колір і годинник застосуються в новій партії.
+Color takes effect when a new game starts. | Цвет применится в новой партии. | Колір застосується в новій партії.
+Colour takes effect when a new game starts. | Цвет применится в новой партии. | Колір застосується в новій партії.
+Colour theme | Цветовая тема | Колірна тема
+Colour, clock and cube apply to games you create, not ones you join. | Цвет, часы и куб действуют для созданных вами игр, а не для тех, куда вы присоединились. | Колір, годинник і куб діють для створених вами ігор, а не для тих, до яких ви приєдналися.
+Colour, clock and cube take effect when a new game starts. | Цвет, часы и куб применятся в новой партии. | Колір, годинник і куб застосуються в новій партії.
+Copy the game as PDN | Копировать партию в PDN | Копіювати партію в PDN
+Copy the game as PGN | Копировать партию в PGN | Копіювати партію в PGN
+Copy the game as a .mat transcript | Копировать партию в формате .mat | Копіювати партію у форматі .mat
+Could not build a puzzle. Please try again. | Не удалось собрать задачу. Попробуйте ещё раз. | Не вдалося зібрати задачу. Спробуйте ще раз.
+Could not load the Puter SDK. Check your connection. | Не удалось связаться с YanOS. Проверьте подключение. | Не вдалося зв'язатися з YanOS. Перевірте з'єднання. | Nie udało się połączyć z YanOS. Sprawdź połączenie. | Could not reach YanOS. Check your connection.
+Could not roll — the connection may have dropped. | Не удалось бросить кости — возможно, пропала связь. | Не вдалося кинути кості — можливо, зникло з'єднання.
+Daily | Задача дня | Задача дня
+Decline | Отказаться | Відмовитися
+Dismiss hint | Скрыть подсказку | Сховати підказку
+Double | Удвоить | Подвоїти
+Doubling cube | Куб удвоения | Куб подвоєння
+Download the game as a .mat file | Скачать партию как файл .mat | Завантажити партію як файл .mat
+Download the game as a PDN file | Скачать партию как файл PDN | Завантажити партію як файл PDN
+Download the game as a PGN file | Скачать партию как файл PGN | Завантажити партію як файл PGN
+Draw 1 | По одной | По одній
+Draw 3 | По три | По три
+Drawn position. | Ничейная позиция. | Нічийна позиція.
+Drop | Сдаться | Здатися
+Drops | Отказы | Відмови
+Elapsed time | Прошло времени | Минуло часу
+Enter a digit | Введите цифру | Введіть цифру
+Erase (Backspace) | Стереть (Backspace) | Стерти (Backspace)
+Expert | Эксперт | Експерт
+Failed to build a solution grid. | Не удалось построить решение. | Не вдалося побудувати розв'язок.
+Fifty moves without a capture or pawn move. | Пятьдесят ходов без взятий и ходов пешкой. | П'ятдесят ходів без взяття та ходу пішаком.
+Fill every empty column before dealing. | Заполните все пустые столбцы перед раздачей. | Заповніть усі порожні стовпці перед роздачею.
+Forty turns passed with no capture or man move. | Сорок ходов без взятий и ходов простой шашкой. | Сорок ходів без взяття та ходу простою шашкою.
+Game | Партия | Партія
+Game Started | Игра началась | Гру розпочато
+Game copied as PDN. | Партия скопирована в PDN. | Партію скопійовано в PDN.
+Game copied as PGN. | Партия скопирована в PGN. | Партію скопійовано в PGN.
+Game copied as a .mat transcript. | Партия скопирована в формате .mat. | Партію скопійовано у форматі .mat.
+Game saved as a .mat file. | Партия сохранена как файл .mat. | Партію збережено як файл .mat.
+Game saved as a PDN file. | Партия сохранена как файл PDN. | Партію збережено як файл PDN.
+Game saved as a PGN file. | Партия сохранена как файл PGN. | Партію збережено як файл PGN.
+Go back one move | На ход назад | На хід назад
+Go back one turn | На ход назад | На хід назад
+Go forward one move | На ход вперёд | На хід уперед
+Go forward one turn | На ход вперёд | На хід уперед
+Hidden pair | Скрытая пара | Прихована пара
+Hidden single | Скрытая одиночка | Прихована одиночна
+Hidden triple | Скрытая тройка | Прихована трійка
+Highest die opens. | Начинает тот, у кого больше на кубике. | Починає той, у кого більше на кубику.
+Highlight matching digits | Подсвечивать такие же цифры | Підсвічувати такі самі цифри
+Highlight row, column and box | Подсвечивать строку, столбец и блок | Підсвічувати рядок, стовпець і блок
+Hint (H) | Подсказка (H) | Підказка (H)
+Hints | Подсказки | Підказки
+Klondike | Косынка | Косинка
+Knight | Конь | Кінь
+Last cell | Последняя клетка | Остання клітинка
+Mark a digit red the moment it cannot be right. | Сразу отмечать красным цифру, которая не может стоять здесь. | Одразу позначати червоним цифру, яка не може тут стояти.
+Match system theme | Как в системе | Як у системі
+Mistake | Ошибка | Помилка
+Move taken back. | Ход отменён. | Хід скасовано.
+Naked pair | Открытая пара | Відкрита пара
+Naked single | Открытая одиночка | Відкрита одиночна
+Naked triple | Открытая тройка | Відкрита трійка
+Needs hidden subsets, X-Wings and Y-Wings. | Нужны скрытые группы, «X-крыло» и «Y-крыло». | Потрібні приховані групи, «X-крило» та «Y-крило».
+Needs pointing pairs, box/line reductions and naked pairs. | Нужны указывающие пары, блок/линия и открытые пары. | Потрібні вказівні пари, блок/лінія та відкриті пари.
+Neither side has enough material to mate. | Ни у кого не хватает фигур для мата. | Ні в кого не вистачає фігур для мату.
+New best. | Новый рекорд. | Новий рекорд.
+New game. Black to move. | Новая партия. Ход чёрных. | Нова партія. Хід чорних.
+New game. Roll to see who starts. | Новая партия. Бросьте кости, чтобы узнать, кто начинает. | Нова партія. Киньте кості, щоб дізнатися, хто починає.
+New game. White to move. | Новая партия. Ход белых. | Нова партія. Хід білих.
+New puzzle | Новая задача | Нова задача
+Next move | Следующий ход | Наступний хід
+Next puzzle | Следующая задача | Наступна задача
+Next turn | Следующий ход | Наступний хід
+Nicely done. | Отлично. | Чудово.
+No hints, no mistakes. | Без подсказок и ошибок. | Без підказок і помилок.
+No legal move — the turn passes. | Ходов нет — ход переходит. | Ходів немає — хід переходить.
+No moves yet — Black begins. | Ходов ещё нет — начинают чёрные. | Ходів ще немає — починають чорні.
+No moves yet — White begins. | Ходов ещё нет — начинают белые. | Ходів ще немає — починають білі.
+No moves yet — roll to see who starts. | Ходов ещё нет — бросьте кости, чтобы узнать, кто начинает. | Ходів ще немає — киньте кості, щоб дізнатися, хто починає.
+No passes left through the deck. | Проходов по колоде больше нет. | Проходів колодою більше немає.
+No single step stands out from here. Try filling in pencil marks to see further. | Очевидного хода нет. Расставьте пометки карандашом, чтобы увидеть дальше. | Очевидного ходу немає. Розставте позначки олівцем, щоб побачити далі.
+One die left to play. | Остался один кубик. | Лишився один кубик.
+Paused | Пауза | Пауза
+Pencil marks (N) | Пометки (N) | Позначки (N)
+Pencil marks off | Пометки выкл. | Позначки вимк.
+Pencil marks on | Пометки вкл. | Позначки увімк.
+Pick out every copy of the selected digit. | Подсвечивать все такие же цифры. | Підсвічувати всі такі самі цифри.
+Picked up the puzzle you left on another device. | Продолжаем задачу, начатую на другом устройстве. | Продовжуємо задачу, розпочату на іншому пристрої.
+Placing a digit rubs it out of the cells it rules out. | Поставленная цифра стирает свои пометки там, где её быть не может. | Поставлена цифра стирає свої позначки там, де її не може бути.
+Play Backgammon Online — vs the Computer or a Friend | Нарды — с компьютером или с другом | Нарди — з комп'ютером або з другом
+Play Checkers Online — vs the Computer or a Friend | Шашки — с компьютером или с другом | Шашки — з комп'ютером або з другом
+Play Chess Online — vs the Computer or a Friend | Шахматы — с компьютером или с другом | Шахи — з комп'ютером або з другом
+Play Klondike Solitaire Online — Draw-One, Undo Any Move | Пасьянс «Косынка» — отмена любого хода | Пасьянс «Косинка» — скасування будь-якого ходу
+Play again | Сыграть ещё | Зіграти ще
+Played | Сыграно | Зіграно
+Played Again | Сыграно повторно | Зіграно повторно
+Player 1 | Игрок 1 | Гравець 1
+Player 2 | Игрок 2 | Гравець 2
+Playing Black | Играете чёрными | Граєте чорними
+Playing White | Играете белыми | Граєте білими
+Pointing pair | Указывающая пара | Вказівна пара
+Previous move | Предыдущий ход | Попередній хід
+Previous turn | Предыдущий ход | Попередній хід
+Promote to | Превратить в | Перетворити на
+Queen | Ферзь | Ферзь
+Rapid | Рапид | Рапід
+Received an invalid move from your opponent. | Соперник прислал недопустимый ход. | Суперник надіслав неприпустимий хід.
+Records reset. | Рекорды сброшены. | Рекорди скинуто.
+Redo (Ctrl+Shift+Z) | Повторить (Ctrl+Shift+Z) | Повторити (Ctrl+Shift+Z)
+Redone | Повторено | Повторено
+Rematch Started | Реванш начался | Реванш розпочато
+Rematch? | Реванш? | Реванш?
+Reset your records? | Сбросить рекорды? | Скинути рекорди?
+Resumed | Продолжено | Продовжено
+Reviewing an earlier position. | Просмотр прошлой позиции. | Перегляд минулої позиції.
+Roll | Бросить | Кинути
+Roll to start | Бросьте, чтобы начать | Киньте, щоб почати
+Rook | Ладья | Тура
+Score | Счёт | Рахунок
+Shade everything the selected cell can see. | Подсвечивать всё, что «видит» выбранная клетка. | Підсвічувати все, що «бачить» вибрана клітинка.
+Show digits remaining | Показывать, сколько цифр осталось | Показувати, скільки цифр лишилося
+Show the clock | Показывать часы | Показувати годинник
+Sign in to carry your puzzles and times between devices | Задачи и время хранятся в вашем аккаунте YanOS | Задачі й час зберігаються у вашому акаунті YanOS
+Signed in, and picked up the puzzle you left on another device. | Продолжаем задачу, начатую на другом устройстве. | Продовжуємо задачу, розпочату на іншому пристрої.
+Signed in. Your times and puzzles now follow you. | Ваши задачи и время хранятся в YanOS. | Ваші задачі й час зберігаються в YanOS.
+Signed out. | Вы вышли. | Ви вийшли.
+Singles only, with plenty of clues to start from. | Только одиночки и много подсказок для начала. | Лише одиночні та багато підказок для початку.
+Solitaire | Пасьянсы | Пасьянси
+Solve the daily puzzle to start a streak. | Решите задачу дня, чтобы начать серию. | Розв'яжіть задачу дня, щоб почати серію.
+Solved | Решено | Розв'язано
+Spider | Паук | Павук
+Stalemate — no legal moves remain. | Пат — ходов не осталось. | Пат — ходів не лишилося.
+Start a new game? | Начать новую партию? | Почати нову партію?
+Start a new puzzle? | Начать новую задачу? | Почати нову задачу?
+Start new | Начать новую | Почати нову
+Still singles, but far fewer clues. Expect to scan. | Всё ещё одиночки, но подсказок намного меньше. Придётся поискать. | Усе ще одиночні, але підказок набагато менше. Доведеться пошукати.
+Streak | Серия | Серія
+Stuck | Тупик | Глухий кут
+Sudoku | Судоку | Судоку
+Sudoku grid | Поле судоку | Поле судоку
+Sudoku: Play Free in Your Browser | Судоку | Судоку
+Take | Принять | Прийняти
+Takes | Принято | Прийнято
+Termination | Окончание | Завершення
+That cell is one of the puzzle’s clues. | Эта клетка — подсказка задачи. | Ця клітинка — підказка задачі.
+That piece has no legal move. | У этой фигуры нет ходов. | У цієї фігури немає ходів.
+The clock and cube take effect when a new game starts. | Часы и куб применятся в новой партии. | Годинник і куб застосуються в новій партії.
+The clock takes effect when a new game starts. | Часы применятся в новой партии. | Годинник застосується в новій партії.
+The computer has no legal move. | У компьютера нет ходов. | У комп'ютера немає ходів.
+The computer is thinking… | Компьютер думает… | Комп'ютер думає…
+The game in progress will be lost. | Текущая партия будет потеряна. | Поточну партію буде втрачено.
+The game went out of sync and had to end. | Партия рассинхронизировалась, её пришлось завершить. | Партія розсинхронізувалася, її довелося завершити.
+The game went out of sync and had to end. Please start a new one. | Партия рассинхронизировалась, её пришлось завершить. Начните новую. | Партія розсинхронізувалася, її довелося завершити. Почніть нову.
+The grid is complete. | Поле заполнено. | Поле заповнено.
+The same position occurred three times. | Одна и та же позиция повторилась трижды. | Та сама позиція повторилася тричі.
+This one is unfinished. Its progress will be discarded. | Эта задача не решена. Её прогресс будет потерян. | Ця задача не розв'язана. Її прогрес буде втрачено.
+Tidy pencil marks | Убирать лишние пометки | Прибирати зайві позначки
+Times are still recorded either way. | Время записывается в любом случае. | Час записується в будь-якому разі.
+Times, counts and your daily streak will be cleared. This cannot be undone. | Время, счётчики и серия задач дня будут сброшены. Это нельзя отменить. | Час, лічильники й серію задач дня буде скинуто. Це не можна скасувати.
+Turn taken back. | Ход отменён. | Хід скасовано.
+Undo (Ctrl+Z) | Отменить (Ctrl+Z) | Скасувати (Ctrl+Z)
+Undo move | Отменить ход | Скасувати хід
+Undo turn | Отменить ход | Скасувати хід
+Undone | Отменено | Скасовано
+Use the arrow keys to move and 1 to 9 to enter a digit. | Стрелки — перемещение, 1–9 — ввод цифры. | Стрілки — переміщення, 1–9 — введення цифри.
+Vegas | Вегас | Вегас
+You are already on today’s daily puzzle. | Вы уже решаете сегодняшнюю задачу дня. | Ви вже розв'язуєте сьогоднішню задачу дня.
+You have been doubled | Вам предложили удвоение | Вам запропонували подвоєння
+You have no legal move. | У вас нет ходов. | У вас немає ходів.
+You lose | Вы проиграли | Ви програли
+You must finish the jump. | Нужно закончить взятие. | Треба завершити взяття.
+You win | Вы выиграли | Ви виграли
+You won | Вы выиграли | Ви виграли
+Your opponent answered a double that was yours to answer. | Соперник ответил на удвоение вместо вас. | Суперник відповів на подвоєння замість вас.
+Your opponent changed the dice after seeing your roll. | Соперник изменил кости, увидев ваш бросок. | Суперник змінив кості, побачивши ваш кидок.
+Your opponent doubled when the cube was not theirs to turn. | Соперник удвоил, хотя куб был не у него. | Суперник подвоїв, хоча куб був не в нього.
+Your opponent made a play the rules do not allow. | Соперник сделал ход против правил. | Суперник зробив хід усупереч правилам.
+Your opponent rolled on your turn. | Соперник бросил кости в ваш ход. | Суперник кинув кості у ваш хід.
+Your opponent sent a malformed roll. | Соперник прислал неверный бросок. | Суперник надіслав неправильний кидок.
+Your opponent sent an out-of-order roll. | Соперник прислал бросок не по порядку. | Суперник надіслав кидок не за порядком.
+Your opponent tried to roll again mid-turn. | Соперник попытался бросить повторно посреди хода. | Суперник спробував кинути вдруге посеред ходу.
+Your opponent tried to roll out of turn. | Соперник попытался бросить не в свой ход. | Суперник спробував кинути не у свій хід.
+Your records stay in your account. This device keeps its own copy. | Рекорды хранятся в вашем аккаунте, а на этом устройстве — копия. | Рекорди зберігаються у вашому акаунті, а на цьому пристрої — копія.
+Your roll. | Ваш бросок. | Ваш кидок.
+borne off | выведено | виведено
+fifty-move rule | правило 50 ходов | правило 50 ходів
+insufficient material | недостаточно фигур | недостатньо фігур
+no moves | нет ходов | немає ходів
+threefold repetition | троекратное повторение | триразове повторення
+time forfeit | время вышло | час вийшов
+your entry | ваш ввод | ваше введення
+# --- texts with changing parts ---
+p:{1} Please start a new one. | {1} Начните новую. | {1} Почніть нову.
+p:{1} at {2} is wrong | {1} в клетке {2} — ошибка | {1} у клітинці {2} — помилка
+p:{1} bore off first. {2} | {1} первым вывел все шашки. {2} | {1} першим вивів усі шашки. {2}
+p:{1} declined the rematch. | {1} отказался от реванша. | {1} відмовився від реваншу.
+p:{1} dice left to play. | Осталось кубиков: {1}. | Лишилося кубиків: {1}.
+p:{1} doubled the stake to {2}. Take it, or drop and lose {3}. | {1} удвоил ставку до {2}. Примите или сдайтесь и потеряйте {3}. | {1} подвоїв ставку до {2}. Прийміть або здайтеся й втратите {3}.
+p:{1} doubled to {2}. | {1} удвоил до {2}. | {1} подвоїв до {2}.
+p:{1} has no legal move. | У {1} нет ходов. | У {1} немає ходів.
+p:{1} is low on time — {2} left. | У {1} мало времени — осталось {2}. | У {1} мало часу — лишилося {2}.
+p:{1} left before the first move. | {1} вышел до первого хода. | {1} вийшов до першого ходу.
+p:{1} left before the first roll. | {1} вышел до первого броска. | {1} вийшов до першого кидка.
+p:{1} left the game. | {1} вышел из игры. | {1} вийшов із гри.
+p:{1} moves. Nicely done. | Ходов: {1}. Отлично. | Ходів: {1}. Чудово.
+p:{1} of 81 cells filled | Заполнено {1} из 81 клетки | Заповнено {1} з 81 клітинки
+p:{1} played {2}. | {1}: {2}. | {1}: {2}.
+p:{1} played {2}. Reviewing. | {1}: {2}. Просмотр. | {1}: {2}. Перегляд.
+p:{1} puzzle complete. | Задача «{1}» решена. | Задачу «{1}» розв'язано.
+p:{1} ran out of time, but {2} cannot checkmate. | У {1} кончилось время, но {2} не может поставить мат. | У {1} скінчився час, але {2} не може поставити мат.
+p:{1} ran out of time. | У {1} кончилось время. | У {1} скінчився час.
+p:{1} refused the cube. | {1} отказался от удвоения. | {1} відмовився від подвоєння.
+p:{1} rolled {2}. | {1}: на костях {2}. | {1}: на костях {2}.
+p:{1} to play {2}. | {1}: ход {2}. | {1}: хід {2}.
+p:{1} to play. | Ход: {1}. | Хід: {1}.
+p:{1} to roll. | Бросает {1}. | Кидає {1}.
+p:{1} took — the game is worth {2}. | {1} принял — партия стоит {2}. | {1} прийняв — партія коштує {2}.
+p:{1} took. The stake is {2}. | {1} принял. Ставка: {2}. | {1} прийняв. Ставка: {2}.
+p:{1} wants to play again — colors swap. | {1} хочет сыграть ещё — цвета поменяются. | {1} хоче зіграти ще — кольори поміняються.
+p:{1} wants to play again — colours swap. | {1} хочет сыграть ещё — цвета поменяются. | {1} хоче зіграти ще — кольори поміняються.
+p:{1} will win the game. | {1} выиграет партию. | {1} виграє партію.
+p:Bank: {1}. | Банк: {1}. | Банк: {1}.
+p:Best: {1}. | Рекорд: {1}. | Рекорд: {1}.
+p:Both threw {1}. Rolling again. | У обоих {1}. Бросаем снова. | В обох {1}. Кидаємо знову.
+p:Building your {1} puzzle… | Готовим задачу «{1}»… | Готуємо задачу «{1}»…
+p:Checkmate — {1}'s king is trapped. | Мат — король {1} в ловушке. | Мат — король {1} у пастці.
+p:Checkmate — {1} has no escape. | Мат — {1} некуда деться. | Мат — {1} нікуди подітися.
+p:Computer ({1}) | Компьютер ({1}) | Комп'ютер ({1})
+p:Connection error: {1} | Ошибка подключения: {1} | Помилка з'єднання: {1}
+p:Daily puzzle, {1} | Задача дня, {1} | Задача дня, {1}
+p:Daily streak {1}, best {2}. | Серия задач дня: {1}, рекорд: {2}. | Серія задач дня: {1}, рекорд: {2}.
+p:Doubling cube at {1}, held by {2}. | Куб удвоения: {1}, у {2}. | Куб подвоєння: {1}, у {2}.
+p:Doubling cube at {1}, in the middle — either player may double. | Куб удвоения: {1}, в центре — удвоить может любой. | Куб подвоєння: {1}, у центрі — подвоїти може будь-хто.
+p:Enter {1} ({2} left) | Ввести {1} (осталось {2}) | Ввести {1} (лишилося {2})
+p:Game restored. {1} to move. | Партия восстановлена. Ход: {1}. | Партію відновлено. Хід: {1}.
+p:Game restored. {1} to play. | Партия восстановлена. Ход: {1}. | Партію відновлено. Хід: {1}.
+p:Game restored. You play {1}. | Партия восстановлена. Вы играете: {1}. | Партію відновлено. Ви граєте: {1}.
+p:New game. You play {1}. | Новая партия. Вы играете: {1}. | Нова партія. Ви граєте: {1}.
+p:New game. You play {1}. Roll to see who starts. | Новая партия. Вы играете: {1}. Бросьте кости, чтобы узнать, кто начинает. | Нова партія. Ви граєте: {1}. Киньте кості, щоб дізнатися, хто починає.
+p:No daily streak right now. Best was {1}. | Сейчас серии нет. Рекорд: {1}. | Зараз серії немає. Рекорд: {1}.
+p:Pencil in {1} | Пометить {1} | Позначити {1}
+p:Placed {1} at {2} | {1} в клетке {2} | {1} у клітинці {2}
+p:Playing {1} | Играете: {1} | Граєте: {1}
+p:Playing {1} · {2} | Играете: {1} — {2} | Граєте: {1} — {2}
+p:Point {1} | Пункт {1} | Пункт {1}
+p:Rematch offered — waiting for {1}. | Реванш предложен — ждём {1}. | Реванш запропоновано — чекаємо на {1}.
+p:Rematch started — you now play {1}. | Реванш начался — теперь вы играете: {1}. | Реванш розпочато — тепер ви граєте: {1}.
+p:Resigns {1} | Сдаётся: {1} | Здається: {1}
+p:Reviewing {1} | Просмотр: {1} | Перегляд: {1}
+p:Signed in as {1} | Вы вошли как {1} | Ви увійшли як {1}
+p:Solved in {1}. | Решено за {1}. | Розв'язано за {1}.
+p:Switch to {1}? | Перейти на «{1}»? | Перейти на «{1}»?
+p:Waiting for {1} to answer. | Ждём ответа: {1}. | Чекаємо на відповідь: {1}.
+p:Waiting for {1} to open. | Ждём, пока {1} откроет. | Чекаємо, поки {1} відкриє.
+p:Your {1} will be lost. | {1} будет потеряна. | {1} буде втрачено.
+p:Your time is low — {1} left. | У вас мало времени — осталось {1}. | У вас мало часу — лишилося {1}.
+p:row {1}, column {2} | строка {1}, столбец {2} | рядок {1}, стовпець {2}

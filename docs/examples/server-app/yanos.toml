@@ -1,0 +1,12 @@
+title = "My app"
+description = "Пример приложения со своим сервером: показывает, кто вошёл (из подписанного заголовка X-YanOS-User)"
+type = "web"
+runtime = "python"
+start = "python app.py"
+health = "/health"
+subdomain = "my-app"
+memory_max = "64M"
+cpu_quota = "20%"
+launcher = true
+icon = "👋"
+category = "apps"

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>YanOS</title>
+  <link rel="icon" href="/_yanos/logo.svg?v=__V__">
+  <link rel="apple-touch-icon" href="/_yanos/icon-180.png?v=__V__">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="YanOS">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#f4f4f6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1012" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="/_yanos/tg.css?v=__V__">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="/static/boot.js?v=__V__"></script>
+  <script src="/_yanos/tg.js?v=__V__"></script>
+  <style>
+    /* Splash: the wordmark draws itself stroke by stroke (same strokes as the icon), then a light sweep.
+       Light theme: clean. Dark theme: a quiet night sky. It hides itself after 3.5 s by CSS alone. */
+    #splash { --ink1: #3a78d8; --ink2: #a9e3ff; position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center;
+      background: var(--bg); animation: splash-out .45s ease 3.5s forwards; overflow: hidden; }
+    html.dark #splash { --ink1: #6cb6f5; --ink2: #ffffff;
+      background: radial-gradient(120% 80% at 50% 42%, color-mix(in srgb, var(--bg) 82%, #3a78d8 18%) 0%, var(--bg) 62%); }
+    html.no-splash #splash { display: none; }
+    #splash.hide { opacity: 0; transition: opacity .45s ease; pointer-events: none; }
+    @keyframes splash-out { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+    .word { width: min(62vw, 290px); overflow: visible; position: relative; animation: settle 1.6s cubic-bezier(.2, .8, .2, 1) both; }
+    .word path { fill: none; stroke: url(#ink); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round;
+      stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .62s cubic-bezier(.65, 0, .35, 1) var(--d) forwards; }
+    .word .rule { stroke: var(--hint); stroke-width: .6; opacity: .45; animation-duration: .9s; }
+    html.dark .word { filter: drop-shadow(0 0 6px rgba(108, 182, 245, .35)); }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    @keyframes settle { from { transform: scale(.97); opacity: .6; } to { transform: none; opacity: 1; } }
+
+    .stars { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
+    html.dark .stars { display: block; }
+    .stars circle { fill: #fff; opacity: 0; animation: twinkle var(--t) ease-in-out var(--o) infinite, star-in 1.2s ease forwards; }
+    @keyframes star-in { to { opacity: .55; } }
+    @keyframes twinkle { 0%, 100% { opacity: .15; } 50% { opacity: .8; } }
+
+    .credits { position: absolute; right: 18px; bottom: calc(16px + env(safe-area-inset-bottom)); text-align: right;
+      color: var(--hint); font-size: 11px; line-height: 1.5; opacity: 0; animation: credits-in .8s ease .9s forwards; }
+    .credits b { font-weight: 500; color: var(--text); opacity: .75; }
+    .credits .stack { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 4px 10px; margin: 4px 0 3px; }
+    .credits .stack span { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+    .credits svg { width: 12px; height: 12px; fill: currentColor; opacity: .8; }
+    @keyframes credits-in { to { opacity: .7; } }
+    @media (prefers-reduced-motion: reduce) { .word path { animation: none; stroke-dashoffset: 0; } .stars circle { animation: none; opacity: .5; } }
+  </style>
+</head>
+<body data-build="__V__">
+  <div id="splash" aria-hidden="true">
+    __STARS__
+    <svg class="word" viewBox="0 0 90 38">
+      <defs>
+        <linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="-70" y1="0" x2="0" y2="0">
+          <stop offset="0" style="stop-color: var(--ink1)"/><stop offset=".5" style="stop-color: var(--ink2)"/><stop offset="1" style="stop-color: var(--ink1)"/>
+          <animate attributeName="x1" from="-70" to="95" begin="1.45s" dur="1.1s" fill="freeze"/>
+          <animate attributeName="x2" from="0" to="165" begin="1.45s" dur="1.1s" fill="freeze"/>
+        </linearGradient>
+      </defs>
+      __WORDMARK__
+    </svg>
+    <div class="credits">
+      <div>Developed by <b>Yan Zhaltkevich</b></div>
+      <div class="stack">
+        <span><svg viewBox="0 0 24 24"><path d="M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z"/></svg>LLM</span>
+        <span><svg viewBox="0 0 24 24"><path d="M4 7v2c0 .55-.45 1-1 1H2v4h1c.55 0 1 .45 1 1v2c0 1.65 1.35 3 3 3h3v-2H7c-.55 0-1-.45-1-1v-2c0-1.3-.84-2.42-2-2.83v-.34C5.16 11.42 6 10.3 6 9V7c0-.55.45-1 1-1h3V4H7C5.35 4 4 5.35 4 7zm17 3c-.55 0-1-.45-1-1V7c0-1.65-1.35-3-3-3h-3v2h3c.55 0 1 .45 1 1v2c0 1.3.84 2.42 2 2.83v.34c-1.16.41-2 1.52-2 2.83v2c0 .55-.45 1-1 1h-3v2h3c1.65 0 3-1.35 3-3v-2c0-.55.45-1 1-1h1v-4h-1z"/></svg>Python</span>
+        <span><svg viewBox="0 0 24 24"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg>JavaScript</span>
+        <span><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.11 0-2 .9-2 2v12c0 1.1.89 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.89-2-2-2zm0 14H4V8h16v10zm-2-1h-6v-2h6v2zM7.5 17l-1.41-1.41L8.67 13l-2.59-2.59L7.5 9l4 4-4 4z"/></svg>Node.js</span>
+      </div>
+      <div>© 2026 Yan Zhaltkevich · MIT License</div>
+    </div>
+  </div>
+  <template id="about-tpl">
+    <div class="about-sky">__STARS__</div>
+    <svg class="aword" viewBox="0 0 90 38">
+      <defs><linearGradient id="ink-about" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="90" y2="0"><stop offset="0" stop-color="#3a78d8"/><stop offset=".5" stop-color="#8fd3ff"/><stop offset="1" stop-color="#3a78d8"/></linearGradient></defs>
+      __WORDMARK__
+    </svg>
+  </template>
+  <div id="app"></div>
+  <script src="/static/icons.js?v=__V__"></script>
+  <script src="/static/kit.js?v=__V__"></script>
+  <script src="/static/player.js?v=__V__"></script>
+  <script src="/static/core.js?v=__V__"></script>
+  <script src="/static/gamemusic.js?v=__V__"></script>
+</body>
+</html>

@@ -1,0 +1,399 @@
+#!/usr/bin/env python3
+"""YanOS auto-update. Installed to /usr/local/sbin/yanos-update (root; never run from the repo).
+
+  yanos-update check      newest release tag from GitHub -> tests -> switch -> health -> keep or roll back
+  yanos-update rollback   go back to the previous good release and pin the current one as failed
+
+Runs from yanos-update.timer every 2 minutes. git, dependency builds and tests run as the unprivileged
+user yanos-build with a read-only deploy key. Only tags r<YYYYMMDD>-<HHMM>-<sha7> reachable from main
+are installed. A release that changes root tools or systemd units (deploy/pi/...) is NOT installed
+automatically: the owner gets a message with the one command to install it by hand.
+"""
+from __future__ import annotations
+
+
+import html
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+import tomllib
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+TAG_RE = re.compile(r"^r\d{8}-\d{4}-[0-9a-f]{7}$")
+RELEASES = Path("/opt/yanos/releases")
+CURRENT = Path("/opt/yanos/current")
+ETC = Path("/etc/yanos")
+STATE_DIR = Path("/var/lib/yanos-update")
+PUBLIC = ETC / "releases.json"
+BUILD_USER = "yanos-build"
+BUILD_HOME = Path("/var/cache/yanos-build")
+MIRROR = BUILD_HOME / "repo.git"
+KEY_DIR = ETC / "deploy"
+KEEP = 5
+ROOT_TOOLS = ["yanos-ctl", "yanos-apply", "yanos-update", "yanos-set-secret", "yanos-backup"]
+APPLY = "/usr/local/sbin/yanos-apply"
+
+
+class StepFailed(Exception):
+    def __init__(self, step: str, output: str = ""):
+        super().__init__(step)
+        self.step, self.output = step, output
+
+
+# --- helpers -------------------------------------------------------------------------
+def log(msg: str) -> None:
+    print(msg, flush=True)
+
+
+def run(*cmd: str, step: str, cwd: Path | None = None, timeout: int = 900, user: str | None = None,
+        env: dict | None = None) -> str:
+    if user:
+        base_env = {"HOME": str(BUILD_HOME), "PATH": "/opt/yanos/node/current/bin:/usr/bin:/bin",
+                    "PIP_CACHE_DIR": str(BUILD_HOME / "pip"), "PYTHONDONTWRITEBYTECODE": "1",
+                    "GIT_SSH_COMMAND": f"ssh -i {KEY_DIR}/id_ed25519 -o IdentitiesOnly=yes -o BatchMode=yes "
+                                       f"-o StrictHostKeyChecking=yes -o UserKnownHostsFile={KEY_DIR}/known_hosts"}
+        base_env.update(env or {})
+        cmd = ("setpriv", f"--reuid={user}", f"--regid={user}", "--init-groups", "--", "env", "-i", *(f"{k}={v}" for k, v in base_env.items()), *cmd)
+    try:
+        p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        raise StepFailed(step, "timeout")
+    if p.returncode != 0:
+        raise StepFailed(step, (p.stdout + p.stderr)[-3000:])
+    return p.stdout
+
+
+def git(*args: str, step: str = "git") -> str:
+    return run("git", "-C", str(MIRROR), *args, step=step, user=BUILD_USER, timeout=180)
+
+
+def core_conf() -> dict:
+    return tomllib.loads((ETC / "core.toml").read_text(encoding="utf-8"))
+
+
+def bot_token() -> str:
+    try:
+        for line in (ETC / "secrets/core.env").read_text().splitlines():
+            if line.startswith("BOT_TOKEN="):
+                return line.split("=", 1)[1].strip().strip("'\"")
+    except OSError:
+        pass
+    return ""
+
+
+def notify(text: str) -> None:
+    """Message to the owner. The token goes in the request URL only (never argv, never logs)."""
+    token = bot_token()
+    if not token:
+        return
+    data = urllib.parse.urlencode({"chat_id": core_conf()["owner_id"], "text": text[:4000], "parse_mode": "HTML",
+                                   "link_preview_options": json.dumps({"is_disabled": True})}).encode()
+    try:
+        urllib.request.urlopen(f"https://api.telegram.org/bot{token}/sendMessage", data=data, timeout=10).read()
+    except Exception as e:  # noqa: BLE001 — alerts are best effort
+        log(f"notify failed: {type(e).__name__}")
+
+
+# --- state ---------------------------------------------------------------------------
+def load_state() -> dict:
+    try:
+        return json.loads((STATE_DIR / "state.json").read_text())
+    except (OSError, ValueError):
+        return {"history": [], "failed": [], "held": None, "held_notified": None}
+
+
+def save_state(state: dict) -> None:
+    STATE_DIR.mkdir(mode=0o700, exist_ok=True)
+    tmp = STATE_DIR / "state.json.tmp"
+    tmp.write_text(json.dumps(state, indent=1))
+    os.replace(tmp, STATE_DIR / "state.json")
+    public = {"current": current_tag(), "checked": int(time.time()), "held": state.get("held"),
+              "failed": state["failed"][-20:], "history": state["history"][-30:],
+              "available": sorted((p.name for p in RELEASES.glob("r*") if p.is_dir()), reverse=True)}
+    tmp = PUBLIC.with_suffix(".tmp")
+    tmp.write_text(json.dumps(public, indent=1, ensure_ascii=False))
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, PUBLIC)
+
+
+def record(state: dict, tag: str, status: str, note: str = "", subject: str = "") -> None:
+    state["history"].append({"tag": tag, "status": status, "ts": int(time.time()), "note": note[:300],
+                             "subject": subject[:200]})
+    state["history"] = state["history"][-100:]
+
+
+def current_release() -> Path | None:
+    try:
+        return CURRENT.resolve(strict=True)
+    except OSError:
+        return None
+
+
+def current_tag() -> str:
+    rel = current_release()
+    if not rel:
+        return ""
+    marker = rel / ".yanos-release"
+    return marker.read_text().strip() if marker.exists() else rel.name
+
+
+# --- release steps ----------------------------------------------------------------------
+def fetch() -> None:
+    repo = core_conf().get("update", {}).get("repo", "")
+    if not repo:
+        raise StepFailed("config", "[update] repo is not set in /etc/yanos/core.toml")
+    if not (MIRROR / "HEAD").exists():
+        run("git", "clone", "--bare", "--quiet", repo, str(MIRROR), step="clone", user=BUILD_USER, timeout=300)
+    git("fetch", "--quiet", "--prune", "--prune-tags", "--force", "origin",
+        "+refs/heads/main:refs/heads/main", "+refs/tags/*:refs/tags/*", step="fetch")
+
+
+def newest_tag() -> str | None:
+    tags = [t for t in git("tag", "-l", "r*").split() if TAG_RE.match(t)]
+    return max(tags) if tags else None  # names sort chronologically
+
+
+def root_tools_changed(rel: Path) -> list[str]:
+    changed = []
+    for t in ROOT_TOOLS:
+        src, dst = rel / "deploy/pi" / t, Path("/usr/local/sbin") / t
+        if src.exists() and (not dst.exists() or src.read_bytes() != dst.read_bytes()):
+            changed.append(t)
+    for unit in sorted((rel / "deploy/pi/systemd").glob("*")):
+        dst = Path("/etc/systemd/system") / unit.name
+        if not dst.exists() or unit.read_bytes() != dst.read_bytes():
+            changed.append(f"systemd/{unit.name}")
+    return changed
+
+
+def export(tag: str) -> Path:
+    rel = RELEASES / tag
+    tmp = RELEASES / f".{tag}.tmp"
+    shutil.rmtree(tmp, ignore_errors=True)
+    tmp.mkdir(parents=True)
+    archive = subprocess.run(["setpriv", f"--reuid={BUILD_USER}", f"--regid={BUILD_USER}", "--init-groups", "--",
+                              "env", "-i", f"HOME={BUILD_HOME}", "PATH=/usr/bin:/bin", "git", "-C", str(MIRROR), "archive", "--format=tar", tag],
+                             capture_output=True, timeout=120)
+    if archive.returncode != 0:
+        raise StepFailed("export", archive.stderr.decode(errors="replace")[-2000:])
+    subprocess.run(["tar", "-C", str(tmp), "-xf", "-", "--no-same-owner"], input=archive.stdout, check=True)
+    (tmp / ".yanos-release").write_text(tag + "\n")
+    subprocess.run(["chown", "-R", "root:root", str(tmp)], check=True)
+    subprocess.run(["chmod", "-R", "go-w", str(tmp)], check=True)
+    shutil.rmtree(rel, ignore_errors=True)
+    os.replace(tmp, rel)
+    return rel
+
+
+def run_tests(rel: Path) -> None:
+    venvs = rel / ".venvs"
+    venvs.mkdir(exist_ok=True)
+    shutil.chown(venvs, BUILD_USER, BUILD_USER)
+    try:
+        run("/usr/bin/python3", "-m", "venv", str(venvs / "test"), step="tests: venv", user=BUILD_USER)
+        run(str(venvs / "test/bin/pip"), "install", "--disable-pip-version-check", "-q", "--only-binary=:all:",
+            "-r", str(rel / "core/requirements.txt"), "pytest", step="tests: deps", user=BUILD_USER)
+        run(str(venvs / "test/bin/python"), "-m", "pytest", "-q", "-p", "no:cacheprovider", step="tests",
+            cwd=rel, user=BUILD_USER, timeout=600)
+    finally:
+        shutil.rmtree(venvs / "test", ignore_errors=True)
+        shutil.chown(venvs, "root", "root")
+
+
+def switch(rel: Path) -> None:
+    tmp = Path(str(CURRENT) + ".new")
+    if tmp.is_symlink() or tmp.exists():
+        tmp.unlink()
+    tmp.symlink_to(rel)
+    os.replace(tmp, CURRENT)
+
+
+def activate(rel: Path) -> None:
+    run(APPLY, "activate", str(rel), "--restart", step="activate")
+    run("systemctl", "restart", "yanos-core.service", step="restart core")
+
+
+def http_ok(url: str) -> bool:
+    try:
+        with urllib.request.urlopen(url, timeout=2) as r:
+            return 200 <= r.status < 400
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def healthy(timeout: int = 45) -> tuple[bool, str]:
+    registry = json.loads((ETC / "projects.json").read_text()).get("projects", [])
+    checks = [("core", "http://127.0.0.1:7000/_yanos/health")]
+    checks += [(p["name"], f"http://127.0.0.1:{p['port']}{p.get('health') or '/health'}")
+               for p in registry if p["type"] == "web" and p.get("port")]
+    units = [p["name"] for p in registry if p["type"] in ("worker", "bot-module")]
+    deadline = time.time() + timeout
+    pending = dict(checks)
+    while time.time() < deadline and pending:
+        for name, url in list(pending.items()):
+            if http_ok(url):
+                pending.pop(name)
+        if pending:
+            time.sleep(2)
+    for name in units:
+        active = subprocess.run(["systemctl", "is-active", f"yanos-app@{name}.service"],
+                                capture_output=True, text=True).stdout.strip()
+        if active != "active":
+            pending[name] = "not active"
+    return (not pending), ", ".join(pending)
+
+
+def prune(keep: set[Path]) -> None:
+    rels = sorted((p for p in RELEASES.glob("r*") if p.is_dir()), key=lambda p: p.stat().st_mtime, reverse=True)
+    for old in rels[KEEP:]:
+        if old.resolve() not in keep:
+            shutil.rmtree(old, ignore_errors=True)
+
+
+def esc(s: str) -> str:
+    return html.escape(s, quote=False)
+
+
+# --- commands ----------------------------------------------------------------------
+def cmd_check(state: dict) -> int:
+    fetch()
+    tag = newest_tag()
+    cur = current_tag()
+    if not tag or tag == cur or tag in state["failed"]:
+        return 0
+    if cur and TAG_RE.match(cur) and tag < cur:
+        return 0  # never auto-downgrade (e.g. after a manual rollback the pinned tag is in `failed`)
+    try:
+        git("merge-base", "--is-ancestor", tag, "main", step="tag is on main")
+    except StepFailed:
+        if state.get("held_notified") != f"notmain:{tag}":
+            state["held_notified"] = f"notmain:{tag}"
+            notify(f"⚠️ Тег <b>{esc(tag)}</b> не из ветки main — не ставлю.")
+        return 0
+    subject = git("log", "-1", "--format=%s", tag).strip()
+
+    held = state.get("held") or {}
+    if held.get("tag") == tag and (RELEASES / tag).is_dir():
+        rel = RELEASES / tag  # already exported; proceed only once the owner installed the new root tools
+    else:
+        log(f"update {cur or 'none'} -> {tag}")
+        rel = export(tag)
+    changed = root_tools_changed(rel)
+    if changed:
+        state["held"] = {"tag": tag, "changed": changed}
+        if state.get("held_notified") != tag:
+            state["held_notified"] = tag
+            record(state, tag, "held", "root tools: " + ", ".join(changed), subject)
+            notify(f"✋ Релиз <b>{esc(tag)}</b> меняет root-скрипты/юниты ({esc(', '.join(changed))}) — "
+                   f"автоматически не ставлю.\nПроверьте изменения и установите вручную:\n"
+                   f"<code>sudo bash {rel}/deploy/pi/install.sh</code>")
+        return 0
+    state["held"] = None
+
+    prev = current_release()
+    try:
+        run(APPLY, "check", str(rel), step="manifests")
+        run_tests(rel)
+        run(APPLY, "build", str(rel), step="build")
+    except StepFailed as e:
+        state["failed"].append(tag)
+        record(state, tag, "failed", f"{e.step}: {e.output[-200:]}", subject)
+        notify(f"❌ Релиз <b>{esc(tag)}</b> не прошёл «{esc(e.step)}» — остаётся {esc(cur or '—')}.\n"
+               f"<pre>{esc(e.output[-1500:])}</pre>")
+        shutil.rmtree(rel, ignore_errors=True)
+        return 1
+
+    switch(rel)
+    try:
+        activate(rel)
+        ok, why = healthy()
+        if not ok:
+            raise StepFailed("health", why)
+    except StepFailed as e:
+        log(f"FAILED {tag} at {e.step}: {e.output[-300:]} — rolling back to {prev}")
+        state["failed"].append(tag)
+        record(state, tag, "rolled_back", f"{e.step}: {e.output[-200:]}", subject)
+        after = ""
+        if prev:
+            switch(prev)
+            try:
+                activate(prev)
+                ok, why = healthy()
+                after = "Всё снова работает." if ok else f"🆘 После отката не отвечает: {esc(why)}"
+            except StepFailed as e2:
+                after = f"🆘 Откат тоже не удался ({esc(e2.step)}). Нужна ручная проверка."
+        notify(f"↩️ Релиз <b>{esc(tag)}</b> упал на «{esc(e.step)}» и откачен на {esc(prev.name if prev else '—')}. {after}"
+               + (f"\n<pre>{esc(e.output[-800:])}</pre>" if e.output else ""))
+        return 1
+
+    record(state, tag, "ok", "", subject)
+    prune({rel, prev} if prev else {rel})
+    notify(f"✅ Выкачен <b>{esc(tag)}</b>\n{esc(subject)}")
+    log(f"running {tag}")
+    return 0
+
+
+def cmd_rollback(state: dict) -> int:
+    cur, cur_rel = current_tag(), current_release()
+    good = [h["tag"] for h in reversed(state["history"]) if h["status"] == "ok" and h["tag"] != cur]
+    candidates = [t for t in good if (RELEASES / t).is_dir()]
+    if not candidates:
+        manual = sorted((p for p in RELEASES.glob("r*") if p.is_dir() and p.resolve() != cur_rel),
+                        key=lambda p: p.stat().st_mtime, reverse=True)
+        candidates = [p.name for p in manual]
+    if not candidates:
+        notify("Откатываться не на что: предыдущих релизов на Pi нет.")
+        return 1
+    target = RELEASES / candidates[0]
+    log(f"rollback {cur} -> {target.name}")
+    if cur and cur not in state["failed"]:
+        state["failed"].append(cur)  # pin: do not reinstall the release we are leaving
+    switch(target)
+    try:
+        activate(target)
+        ok, why = healthy()
+        if not ok:
+            raise StepFailed("health", why)
+    except StepFailed as e:
+        record(state, target.name, "rollback_failed", f"{e.step}: {e.output[-200:]}")
+        notify(f"🆘 Откат на {esc(target.name)} не прошёл «{esc(e.step)}».")
+        return 1
+    record(state, target.name, "ok", f"manual rollback from {cur}")
+    notify(f"↩️ Откат выполнен: {esc(cur)} → <b>{esc(target.name)}</b>. "
+           f"Релиз {esc(cur)} больше не будет поставлен автоматически.")
+    return 0
+
+
+def main() -> int:
+    if os.geteuid() != 0:
+        print("run as root", file=sys.stderr)
+        return 2
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "check"
+    if cmd not in ("check", "rollback"):
+        print("usage: yanos-update check|rollback", file=sys.stderr)
+        return 2
+    import fcntl  # Linux only; imported here so tests can load this module anywhere
+    lock = open("/run/yanos-update.lock", "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | (fcntl.LOCK_NB if cmd == "check" else 0))
+    except BlockingIOError:
+        log("another update is running")
+        return 0
+    state = load_state()
+    try:
+        return cmd_check(state) if cmd == "check" else cmd_rollback(state)
+    except StepFailed as e:
+        log(f"{e.step} failed: {e.output[-500:]}")
+        return 1
+    finally:
+        save_state(state)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

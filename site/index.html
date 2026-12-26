@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>YanOS — личная система в Telegram и браузере</title>
+  <meta name="description" content="Задачи, заметки, календарь, финансы, музыка, игры, AI-ассистент и десятки приложений в одной системе. В Telegram, в браузере и как приложение на телефоне.">
+  <meta name="theme-color" content="#07080c">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="YanOS">
+  <meta property="og:description" content="Личная система: задачи, заметки, календарь, финансы, игры, AI-ассистент и десятки приложений — в Telegram и браузере.">
+  <meta property="og:image" content="/og.webp">
+  <link rel="icon" href="/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/site.css">
+  <script src="/site.js" defer></script>
+</head>
+<body>
+  <div class="glow" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <header class="nav">
+    <a class="brand" href="#top"><img src="/logo.svg" alt="" width="28" height="28"><span>YanOS</span></a>
+    <nav class="links">
+      <a href="#features" data-t="nav.features">Возможности</a>
+      <a href="#ai" data-t="nav.ai">Ассистент</a>
+      <a href="#install" data-t="nav.install">Установка</a>
+      <a href="#dev" data-t="nav.dev">Разработчикам</a>
+    </nav>
+    <div class="nav-end">
+      <div class="lang" role="group" aria-label="Language">
+        <button data-lang="en">EN</button><button data-lang="pl">PL</button><button data-lang="ru">RU</button><button data-lang="uk">UA</button>
+      </div>
+      <a class="btn small" href="https://t.me/yan_os_bot" data-t="cta.open">Открыть</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-text">
+        <h1><span data-t="hero.h1a">Вся твоя жизнь&nbsp;—</span><br><span class="grad" data-t="hero.h1b">в одной системе</span></h1>
+        <p class="lead" data-t="hero.lead">YanOS — личная операционная система в Telegram и браузере. Задачи, заметки, календарь, финансы, музыка, файлы, игры и ассистент — всё связано и под рукой.</p>
+        <div class="cta">
+          <a class="btn" href="https://t.me/yan_os_bot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 4.3 2.9 11.5c-1 .4-1 1.8.1 2.1l4.6 1.4 1.8 5.6c.3.9 1.4 1.1 2 .4l2.6-2.5 4.8 3.5c.8.6 1.9.1 2.1-.8L23.9 6c.3-1.2-.9-2.2-2.4-1.7Z" fill="currentColor"/></svg><span data-t="cta.tg">Открыть в Telegram</span></a>
+          <a class="btn ghost" href="https://os.example.com/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="2"/></svg><span data-t="cta.web">Открыть на сайте</span></a>
+        </div>
+        <p class="hint" data-t="hero.hint">Вход через Telegram в один тап — и на телефоне, и на компьютере.</p>
+      </div>
+      <div class="hero-visual">
+        <figure class="device desk"><img data-shot="home-desk" alt="" width="1440" height="900"></figure>
+        <figure class="device phone p1"><img data-shot="home-phone" alt="" width="390" height="844"></figure>
+        <figure class="device phone p2"><img data-shot="apps-phone" alt="" width="390" height="844"></figure>
+      </div>
+    </section>
+
+    <section class="stats reveal">
+      <div><b>27</b><span data-t="stat.apps">приложений внутри</span></div>
+      <div><b>4</b><span data-t="stat.langs">языка интерфейса</span></div>
+      <div><b>1</b><span data-t="stat.login">вход через Telegram</span></div>
+      <div><b>0</b><span data-t="stat.ads">рекламы и трекеров</span></div>
+    </section>
+
+    <section class="clip-sec reveal">
+      <div class="clip-text">
+        <div class="tag" data-t="clip.tag">Как это работает</div>
+        <h2 class="left" data-t="clip.h">Пара касаний — и всё под рукой</h2>
+        <ol class="steps" id="clipSteps"></ol>
+      </div>
+      <div class="clip">
+        <figure class="device phone"><div class="screens" id="clipScreens"></div><span class="tap" id="clipTap"></span></figure>
+      </div>
+    </section>
+
+    <section id="features" class="features">
+      <h2 class="reveal"><span data-t="f.title">Одна система вместо десятка приложений</span></h2>
+      <p class="sub reveal" data-t="f.sub">Каждое приложение знает о других: задачи появляются в календаре, ассистент видит ваши планы, главная собирает день в один экран.</p>
+
+      <article class="feature reveal">
+        <div class="f-text">
+          <div class="tag" data-t="f1.tag">Главная</div>
+          <h3 data-t="f1.h">Весь день — на одном экране</h3>
+          <p data-t="f1.p">События, задачи на сегодня, просроченное и ассистент. Виджеты настраиваются, иконки приложений — во второй вкладке.</p>
+        </div>
+        <div class="f-shots"><figure class="device phone"><img data-shot="home-phone" alt="" loading="lazy" width="390" height="844"></figure><figure class="device phone back"><img data-shot="apps-phone" alt="" loading="lazy" width="390" height="844"></figure></div>
+      </article>
+
+      <article class="feature flip reveal">
+        <div class="f-text">
+          <div class="tag" data-t="f2.tag">Задачи и календарь</div>
+          <h3 data-t="f2.h">Планы, которые не теряются</h3>
+          <p data-t="f2.p">Списки, приоритеты, подзадачи, повторы и напоминания в Telegram. Календарь с месяцем и списком, гости и подписка на календарь в телефоне.</p>
+        </div>
+        <div class="f-shots"><figure class="device phone"><img data-shot="todo-phone" alt="" loading="lazy" width="390" height="844"></figure><figure class="device phone back"><img data-shot="calendar-phone" alt="" loading="lazy" width="390" height="844"></figure></div>
+      </article>
+
+      <article class="feature reveal">
+        <div class="f-text">
+          <div class="tag" data-t="f3.tag">Финансы и питание</div>
+          <h3 data-t="f3.h">Деньги и здоровье — под контролем</h3>
+          <p data-t="f3.p">Счета в разных валютах, категории, план месяца и графики расходов. Калории, белки, жиры, углеводы и вода — за пару касаний.</p>
+        </div>
+        <div class="f-shots"><figure class="device phone"><img data-shot="finance-phone" alt="" loading="lazy" width="390" height="844"></figure><figure class="device phone back"><img data-shot="calories-phone" alt="" loading="lazy" width="390" height="844"></figure></div>
+      </article>
+
+      <article class="feature flip reveal">
+        <div class="f-text">
+          <div class="tag" data-t="f4.tag">Игры</div>
+          <h3 data-t="f4.h">Игровой центр с рекордами</h3>
+          <p data-t="f4.p">Пасьянс, три в ряд, RPG и онлайн-игры с друзьями. Один игровой профиль, достижения, таблицы лидеров и уровни.</p>
+        </div>
+        <div class="f-shots"><figure class="device phone"><img data-shot="games-phone" alt="" loading="lazy" width="390" height="844"></figure><figure class="device phone back"><img data-shot="settings-phone" alt="" loading="lazy" width="390" height="844"></figure></div>
+      </article>
+    </section>
+
+    <section id="ai" class="ai reveal">
+      <div class="ai-text">
+        <div class="tag" data-t="ai.tag">AI-ассистент</div>
+        <h2 class="left" data-t="ai.h">Просто напишите, что нужно</h2>
+        <p data-t="ai.p">Ассистент видит ваши задачи, календарь, заметки и финансы — и сам делает дело. Пишите обычными словами, как человеку.</p>
+        <ul class="ai-list">
+          <li data-t="ai.l1">«Создай задачу купить билеты на завтра»</li>
+          <li data-t="ai.l2">«Что у меня сегодня?»</li>
+          <li data-t="ai.l3">«Сколько я потратил на еду в этом месяце?»</li>
+          <li data-t="ai.l4">«На завтрак съел овсянку с бананом» — и калории посчитаны</li>
+        </ul>
+        <p class="note" data-t="ai.note">Работает с вашим ключом Gemini, ChatGPT или Claude. Ключ хранится зашифрованным, ассистент делает только то, что разрешено.</p>
+      </div>
+      <div class="chat" aria-hidden="true">
+        <div class="chat-head"><span class="ai-ava">✦</span><b data-t="ai.name">Ассистент</b></div>
+        <div class="chat-body" id="chatBody"></div>
+        <div class="chat-input"><span id="chatTyping"></span><i></i></div>
+      </div>
+    </section>
+
+    <section class="feature wide reveal">
+      <div class="f-text center">
+        <div class="tag" data-t="f5.tag">На компьютере</div>
+        <h3 data-t="f5.h">Тот же YanOS — на большом экране</h3>
+        <p data-t="f5.p">Боковая панель, две колонки и окна вместо листов. Открывается в любом браузере — продолжайте с того места, где остановились на телефоне.</p>
+      </div>
+      <figure class="device desk big"><img data-shot="finance-desk" alt="" loading="lazy" width="1440" height="900"></figure>
+    </section>
+
+    <section id="install" class="install">
+      <h2 class="reveal" data-t="pwa.title">Установите как приложение</h2>
+      <p class="sub reveal" data-t="pwa.sub">YanOS — это PWA: ставится на телефон и компьютер без магазинов приложений. Своя иконка, полный экран и уведомления.</p>
+      <div class="card-grid">
+        <div class="card reveal"><div class="ic">
+          <svg viewBox="0 0 24 24"><path d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9s-1.8-.8-3-.8C7 7.4 5.6 8.3 4.8 9.7c-1.6 2.8-.4 6.9 1.2 9.2.8 1.1 1.7 2.3 2.8 2.3 1.1-.1 1.6-.7 2.9-.7s1.7.7 2.9.7c1.2 0 2-1.1 2.7-2.2.9-1.3 1.2-2.5 1.3-2.6-.1 0-2.3-.9-2.2-3.8ZM14.2 5.8c.6-.7 1-1.7.9-2.7-.9 0-1.9.6-2.6 1.3-.6.6-1 1.6-.9 2.6 1 .1 1.9-.5 2.6-1.2Z" fill="currentColor"/></svg>
+        </div><h3>iPhone · iPad</h3><ol class="mini">
+          <li data-t="pwa.i1">Откройте os.example.com в Safari</li><li data-t="pwa.i2">Нажмите «Поделиться»</li><li data-t="pwa.i3">Выберите «На экран “Домой”»</li></ol></div>
+        <div class="card reveal"><div class="ic">
+          <svg viewBox="0 0 24 24"><path d="M7 9h10v8a1 1 0 0 1-1 1h-1v3h-2v-3h-2v3H9v-3H8a1 1 0 0 1-1-1V9Zm-2 0h1v6H5a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1Zm13 0h1a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-1V9ZM8.6 3.6l-.9-1.4.8-.5.9 1.5A6 6 0 0 1 12 2.5c.9 0 1.8.2 2.6.6l.9-1.5.8.5-.9 1.5A5 5 0 0 1 17 8H7a5 5 0 0 1 1.6-4.4ZM10 5.5a.7.7 0 1 0 0 1.4.7.7 0 0 0 0-1.4Zm4 0a.7.7 0 1 0 0 1.4.7.7 0 0 0 0-1.4Z" fill="currentColor"/></svg>
+        </div><h3>Android</h3><ol class="mini">
+          <li data-t="pwa.a1">Откройте os.example.com в Chrome</li><li data-t="pwa.a2">Меню ⋮ → «Установить приложение»</li><li data-t="pwa.a3">Иконка YanOS появится на экране</li></ol></div>
+        <div class="card reveal"><div class="ic">
+          <svg viewBox="0 0 24 24"><path d="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-6v2h3v2H8v-2h3v-2H5a2 2 0 0 1-2-2V5Zm2 0v10h14V5H5Z" fill="currentColor"/></svg>
+        </div><h3 data-t="pwa.desk">Компьютер</h3><ol class="mini">
+          <li data-t="pwa.d1">Откройте os.example.com в Chrome или Edge</li><li data-t="pwa.d2">Нажмите значок установки в адресной строке</li><li data-t="pwa.d3">YanOS откроется в своём окне</li></ol></div>
+      </div>
+    </section>
+
+    <section class="grid-apps reveal">
+      <h2 data-t="g.title">И это только начало</h2>
+      <div class="chips" id="appChips"></div>
+    </section>
+
+    <section id="gallery" class="gallery">
+      <h2 class="reveal" data-t="gal.title">Экраны YanOS</h2>
+      <div class="rail" id="rail" tabindex="0"></div>
+      <div class="rail-nav"><button data-rail="-1" aria-label="←">←</button><button data-rail="1" aria-label="→">→</button></div>
+    </section>
+
+    <section id="dev" class="cards">
+      <h2 class="reveal" data-t="d.title">Платформа, на которой можно строить</h2>
+      <div class="card-grid">
+        <div class="card reveal"><div class="ic">⧉</div><h3 data-t="d1.h">Приложения в ZIP</h3><p data-t="d1.p">Статичный сайт + SDK YanOS: имя игрока, сохранения, рекорды, тема. Отправьте ZIP из YanOS — после проверки оно у всех.</p></div>
+        <div class="card reveal"><div class="ic">⌘</div><h3 data-t="d2.h">Проекты со своим сервером</h3><p data-t="d2.p">Python или Node в своей песочнице, свой поддомен, вход через YanOS и подписанный заголовок пользователя.</p></div>
+        <div class="card reveal"><div class="ic">✦</div><h3 data-t="d3.h">Промт для любого AI</h3><p data-t="d3.p">Готовая инструкция: вставьте её в ChatGPT, Claude или Gemini, опишите идею — получите приложение в стиле YanOS.</p></div>
+      </div>
+    </section>
+
+    <section id="private" class="private reveal">
+      <div class="p-text">
+        <h2 data-t="p.title">Ваши данные — у вас</h2>
+        <ul>
+          <li data-t="p.l1">Работает на собственном сервере, а не в чужом облаке.</li>
+          <li data-t="p.l2">Без рекламы, без трекеров, без продажи данных.</li>
+          <li data-t="p.l3">Ключи AI шифруются, каждый проект — в своей песочнице.</li>
+          <li data-t="p.l4">Ночные бэкапы и восстановление на новом сервере за 20 минут.</li>
+        </ul>
+      </div>
+      <div class="lock" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="12" y="28" width="40" height="28" rx="8"/><path d="M20 28v-8a12 12 0 0 1 24 0v8"/><circle cx="32" cy="42" r="4"/></svg></div>
+    </section>
+
+    <section class="final reveal">
+      <h2 data-t="end.title">Попробуйте YanOS</h2>
+      <p data-t="end.p">Откройте бота в Telegram или сайт — вход в один тап. Доступ выдаёт владелец системы.</p>
+      <div class="cta center">
+        <a class="btn big" href="https://t.me/yan_os_bot" data-t="cta.tg">Открыть в Telegram</a>
+        <a class="btn big ghost" href="https://os.example.com/" data-t="cta.web">Открыть на сайте</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="built">
+      <span class="muted" data-t="foot.built">Сделано на</span>
+      <div class="logos">
+        <span title="Raspberry Pi"><img src="/tech/raspberrypi.svg" alt="Raspberry Pi" width="24" height="24"></span>
+        <span title="Debian"><img src="/tech/debian.svg" alt="Debian" width="24" height="24"></span>
+        <span title="Python"><img src="/tech/python.svg" alt="Python" width="24" height="24"></span>
+        <span title="SQLite"><img src="/tech/sqlite.svg" alt="SQLite" width="24" height="24"></span>
+        <span title="JavaScript"><img src="/tech/javascript.svg" alt="JavaScript" width="24" height="24"></span>
+        <span title="Telegram"><img src="/tech/telegram.svg" alt="Telegram" width="24" height="24"></span>
+        <span title="Cloudflare"><img src="/tech/cloudflare.svg" alt="Cloudflare" width="24" height="24"></span>
+      </div>
+    </div>
+    <div class="foot-row">
+      <span>© 2026 YanOS · Yan Zhaltkevich</span>
+      <nav class="foot-links">
+        <a href="https://os.example.com/terms" data-t="foot.terms">Условия и приватность</a>
+        <a href="/license.txt" data-t="foot.license">Лицензия</a>
+        <a href="/third-party.txt" data-t="foot.third">Сторонние компоненты</a>
+        <a href="/launcher/" data-t="nav.products">Другие продукты</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

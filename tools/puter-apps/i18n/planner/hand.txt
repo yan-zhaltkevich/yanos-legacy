@@ -1,0 +1,202 @@
+# Planner (Puter Tasks): en | ru | uk | pl (optional) | en for YanOS (optional)
+1 day before | За 1 день | За 1 день
+1 hour before | За 1 час | За 1 годину
+10 minutes before | За 10 минут | За 10 хвилин
+A built-in calendar, plus feeds your calendar app can subscribe to | Встроенный календарь и ленты для вашего приложения-календаря | Вбудований календар і стрічки для вашого застосунку-календаря
+A daily summary when the app opens, plus per-task reminders while Tasks is open | Сводка дня при открытии и напоминания о задачах, пока приложение открыто | Зведення дня під час відкриття та нагадування про завдання, поки застосунок відкритий
+A list needs a name | У списка должно быть название | Список має мати назву
+A live .ics URL your calendar app can subscribe to | Ссылка .ics, на которую может подписаться ваш календарь | Посилання .ics, на яке може підписатися ваш календар
+A live, view-only copy for anyone with the link. No account needed, and you can stop sharing at any time. | Живая копия только для просмотра для всех, у кого есть ссылка. Аккаунт не нужен, доступ можно закрыть в любой момент. | Жива копія лише для перегляду для всіх, хто має посилання. Акаунт не потрібен, доступ можна закрити будь-коли.
+A new version is ready | Готова новая версия | Нова версія готова
+A task needs a title | У задачи должно быть название | Завдання має мати назву
+Add a tag | Добавить тег | Додати тег
+Add a task | Добавить задачу | Додати завдання
+Add a task for today, or check Upcoming for what is ahead. | Добавьте задачу на сегодня или загляните в «Предстоящие». | Додайте завдання на сьогодні або загляньте в «Майбутні».
+Add a task… try “pay rent tomorrow 9am !high” | Добавить задачу… например, «pay rent tomorrow 9am !high» | Додати завдання… наприклад, «pay rent tomorrow 9am !high»
+Add another | Добавить ещё | Додати ще
+Add for today | Добавить на сегодня | Додати на сьогодні
+Add my first task | Добавить первую задачу | Додати перше завдання
+Add subtask | Добавить подзадачу | Додати підзавдання
+Add tags to tasks in the edit form, or type # | Добавляйте теги в форме задачи или пишите # | Додавайте теги у формі завдання або пишіть #
+Add task | Добавить задачу | Додати завдання
+Add task for this day | Добавить задачу на этот день | Додати завдання на цей день
+Add the first task to this list. | Добавьте первую задачу в этот список. | Додайте перше завдання до цього списку.
+Affects the calendar, repeat picker, and quick-add dates | Влияет на календарь, выбор повторов и даты быстрого ввода | Впливає на календар, вибір повторів і дати швидкого введення
+All clear | Всё сделано | Усе зроблено
+All done | Всё готово | Усе готово
+All lists | Все списки | Усі списки
+All sample data is removed and you start with a clean slate. | Пример удалён, можно начинать с чистого листа. | Приклад видалено, можна починати з чистого аркуша.
+Allow editing | Разрешить редактирование | Дозволити редагування
+Any day, in the edit form | В любой день, в форме задачи | Будь-якого дня, у формі завдання
+Appearance, reminders, calendar feed, your data | Оформление, напоминания, лента календаря, ваши данные | Вигляд, нагадування, стрічка календаря, ваші дані
+Approve member | Одобрить участника | Схвалити учасника
+At due time | В срок | У термін
+Back to lists | К спискам | До списків
+Calendar feed | Лента календаря | Стрічка календаря
+Calendar feed URL | Ссылка на ленту календаря | Посилання на стрічку календаря
+Calendar feed created | Лента календаря создана | Стрічку календаря створено
+Calendar feed turned off | Лента календаря выключена | Стрічку календаря вимкнено
+Calendar integration | Связь с календарём | Зв'язок із календарем
+Changes are saved here but have not reached your cloud yet | Изменения сохранены здесь, но ещё не дошли до YanOS | Зміни збережено тут, але ще не дійшли до YanOS
+Check something off and it shows up here. | Отметьте выполненное — оно появится здесь. | Позначте виконане — воно з'явиться тут.
+Completed tasks land here | Сюда попадают выполненные задачи | Сюди потрапляють виконані завдання
+Completed today | Выполнено сегодня | Виконано сьогодні
+Completion day | День выполнения | День виконання
+Copy feed URL | Копировать ссылку на ленту | Копіювати посилання на стрічку
+Could not load your tasks | Не удалось загрузить задачи | Не вдалося завантажити завдання
+Could not load. Try again | Не удалось загрузить. Попробуйте ещё раз | Не вдалося завантажити. Спробуйте ще раз
+Could not save. Check your connection | Не удалось сохранить. Проверьте подключение | Не вдалося зберегти. Перевірте з'єднання
+Could not load the sample data. Check your connection | Не удалось загрузить пример. Проверьте подключение | Не вдалося завантажити приклад. Перевірте з'єднання
+Could not wipe. Check your connection | Не удалось стереть. Проверьте подключение | Не вдалося стерти. Перевірте з'єднання
+Create list | Создать список | Створити список
+DAILY | ЕЖЕДНЕВНО | ЩОДНЯ
+Delete list | Удалить список | Видалити список
+Delete task | Удалить задачу | Видалити завдання
+Delete task? | Удалить задачу? | Видалити завдання?
+Details, links, phone numbers… | Подробности, ссылки, телефоны… | Подробиці, посилання, телефони…
+Download .ics calendar file | Скачать файл календаря .ics | Завантажити файл календаря .ics
+Download .ics for your calendar app | Скачать .ics для календаря | Завантажити .ics для календаря
+Download everything as a JSON file | Скачать всё одним файлом JSON | Завантажити все одним файлом JSON
+Due date removed | Срок убран | Термін прибрано
+Due-date reminders | Напоминания о сроках | Нагадування про терміни
+Edit list | Изменить список | Змінити список
+Edit task | Изменить задачу | Змінити завдання
+Every | Каждые | Кожні
+Every task in this list is complete. | Все задачи в этом списке выполнены. | Усі завдання в цьому списку виконано.
+Every task with this tag is complete. | Все задачи с этим тегом выполнены. | Усі завдання з цим тегом виконано.
+Everything currently in Tasks is replaced by the contents of this file. | Всё, что сейчас в Планировщике, заменится содержимым этого файла. | Усе, що зараз у Планувальнику, заміниться вмістом цього файлу.
+Everything due today is done. Enjoy the calm. | Всё на сегодня сделано. Наслаждайтесь спокойствием. | Усе на сьогодні зроблено. Насолоджуйтеся спокоєм.
+Everything with a due date | Всё со сроком | Усе з терміном
+Everything you have completed | Всё, что вы выполнили | Усе, що ви виконали
+Find any task by name or notes | Найдите задачу по названию или заметкам | Знайдіть завдання за назвою або нотатками
+Fires while Tasks is open; missed ones are summarized on your next visit. | Срабатывает, пока Планировщик открыт; пропущенные покажем при следующем входе. | Спрацьовує, поки Планувальник відкритий; пропущені покажемо під час наступного входу.
+Free · No ads · Powered by | YanOS Edition · на основе | YanOS Edition · на основі | YanOS Edition · na bazie | YanOS Edition · based on
+Fri | Пт | Пт
+Has notes | Есть заметки | Є нотатки
+Import and replace? | Импортировать с заменой? | Імпортувати із заміною?
+In Google or Apple Calendar choose "Subscribe by URL" and paste this address. | В Google или Apple Календаре выберите «Подписаться по URL» и вставьте этот адрес. | У Google чи Apple Календарі виберіть «Підписатися за URL» і вставте цю адресу.
+Later | Позже | Пізніше
+Leave list | Выйти из списка | Вийти зі списку
+Leave this list? | Выйти из этого списка? | Вийти з цього списку?
+List color | Цвет списка | Колір списку
+List deleted | Список удалён | Список видалено
+List icon | Значок списка | Значок списку
+List name | Название списка | Назва списку
+List not found | Список не найден | Список не знайдено
+Lists keep home, work, and projects apart. Create your first one. | Списки разделяют дом, работу и проекты. Создайте первый. | Списки розділяють дім, роботу й проєкти. Створіть перший.
+Main | Главное | Головне
+Missed reminder | Пропущенное напоминание | Пропущене нагадування
+Mon | Пн | Пн
+Move all to today | Перенести всё на сегодня | Перенести все на сьогодні
+Move to the next repeat without completing | Перейти к следующему повтору без выполнения | Перейти до наступного повтору без виконання
+Moved down | Перемещено ниже | Переміщено нижче
+Moved up | Перемещено выше | Переміщено вище
+My lists | Мои списки | Мої списки
+New list | Новый список | Новий список
+New task | Новая задача | Нове завдання
+No lists yet | Списков пока нет | Списків поки немає
+No open tasks in this list right now. | В этом списке сейчас нет открытых задач. | У цьому списку зараз немає відкритих завдань.
+No such list | Такого списка нет | Такого списку немає
+Nothing carries this tag | С этим тегом ничего нет | З цим тегом нічого немає
+Nothing completed yet | Пока ничего не выполнено | Поки нічого не виконано
+Nothing due this day | На этот день ничего | На цей день нічого
+Nothing due today | На сегодня ничего | На сьогодні нічого
+Nothing found | Ничего не найдено | Нічого не знайдено
+Nothing here yet | Здесь пока пусто | Тут поки порожньо
+Nothing scheduled | Ничего не запланировано | Нічого не заплановано
+Notifications are blocked by the browser | Браузер запретил уведомления | Браузер заборонив сповіщення
+Notifications are not supported in this browser | Этот браузер не поддерживает уведомления | Цей браузер не підтримує сповіщення
+Offline. Changes are saved here and sync when you are back | Нет сети. Изменения сохранены здесь и отправятся, когда связь вернётся | Немає мережі. Зміни збережено тут і надішлються, коли зв'язок повернеться
+On days | По дням | За днями
+Open in the full form | Открыть полную форму | Відкрити повну форму
+Open the list | Открыть список | Відкрити список
+Personal and shared | Личные и общие | Особисті й спільні
+Personal and shared lists, recurring reminders, priorities, and subtasks. Everything lives in your own Puter cloud, never sold or shared. | Личные списки, повторяющиеся напоминания, приоритеты и подзадачи. Всё хранится в вашем YanOS и никому не передаётся. | Особисті списки, повторювані нагадування, пріоритети й підзавдання. Усе зберігається у вашому YanOS і нікому не передається. | Osobiste listy, powtarzające się przypomnienia, priorytety i podzadania. Wszystko jest w Twoim YanOS i nikomu nie jest przekazywane. | Personal lists, recurring reminders, priorities, and subtasks. Everything lives in your YanOS, never sold or shared.
+Personal and shared to-do lists that stay out of your way and in your own cloud. | Личные списки дел, которые не мешают и хранятся у вас. | Особисті списки справ, які не заважають і зберігаються у вас.
+Pick a date… | Выберите дату… | Виберіть дату…
+Powered by Tasks on Puter | YanOS Edition · на основе Tasks от Puter | YanOS Edition · на основі Tasks від Puter | YanOS Edition · na bazie Tasks od Puter | YanOS Edition · based on Tasks by Puter
+Preferences and data | Настройки и данные | Налаштування й дані
+Press Ctrl+C to copy | Нажмите Ctrl+C, чтобы скопировать | Натисніть Ctrl+C, щоб скопіювати
+Recurring tasks and reminders that re-arm themselves | Повторяющиеся задачи и напоминания, которые ставятся сами | Повторювані завдання й нагадування, які ставляться самі
+Reload to sync | Перезагрузите для синхронизации | Перезавантажте для синхронізації
+Remind me | Напомнить | Нагадати
+Reminder | Напоминание | Нагадування
+Reminds at 9:00 (all-day). Fires while Tasks is open; missed ones are summarized on your next visit. | Напоминает в 9:00 (на весь день). Срабатывает, пока Планировщик открыт; пропущенные покажем при следующем входе. | Нагадує о 9:00 (на весь день). Спрацьовує, поки Планувальник відкритий; пропущені покажемо під час наступного входу.
+Remove due date | Убрать срок | Прибрати термін
+Remove subtask | Удалить подзадачу | Видалити підзавдання
+Repeat from | Повторять от | Повторювати від
+Repeat on weekdays | Повторять по будням | Повторювати в будні
+Sat | Сб | Сб
+Saved on this device. Your Puter storage is full | Сохранено на этом устройстве. Место в YanOS закончилось | Збережено на цьому пристрої. Місце в YanOS закінчилося
+Search tasks | Поиск задач | Пошук завдань
+Search tasks… (#tag filters by tag) | Поиск задач… (#тег — по тегу) | Пошук завдань… (#тег — за тегом)
+Select the URL and copy it manually | Выделите адрес и скопируйте вручную | Виділіть адресу й скопіюйте вручну
+Set a due date to add a reminder. | Задайте срок, чтобы добавить напоминание. | Задайте термін, щоб додати нагадування.
+Share list | Поделиться списком | Поділитися списком
+Shared list | Общий список | Спільний список
+Skip | Пропустить | Пропустити
+Skip this occurrence | Пропустить этот повтор | Пропустити цей повтор
+Someday | Когда-нибудь | Колись
+Something went wrong talking to your Puter cloud. | Не удалось связаться с YanOS. | Не вдалося зв'язатися з YanOS. | Nie udało się połączyć z YanOS. | Something went wrong talking to YanOS.
+Subtask | Подзадача | Підзавдання
+Subtasks | Подзадачи | Підзавдання
+Sun | Вс | Нд
+System follows your device | Системная — как на устройстве | Системна — як на пристрої
+Task added | Задача добавлена | Завдання додано
+Task deleted | Задача удалена | Завдання видалено
+Task title | Название задачи | Назва завдання
+Tasks app icon | Значок Планировщика | Значок Планувальника
+Tasks in a shared list stay there | Задачи общего списка остаются в нём | Завдання спільного списку лишаються в ньому
+Tasks stores everything in your own Puter cloud. Free, no ads. | Планировщик хранит всё в вашем YanOS. Бесплатно, без рекламы. | Планувальник зберігає все у вашому YanOS. Безкоштовно, без реклами. | Planer przechowuje wszystko w Twoim YanOS. Za darmo, bez reklam. | Planner keeps everything in your YanOS. Free, no ads.
+Tasks with due dates appear here, grouped by day. | Здесь появятся задачи со сроком, по дням. | Тут з'являться завдання з терміном, за днями.
+Tasks · To-do Lists | Планировщик | Планувальник | Planer | Planner
+That file is not valid JSON | Этот файл — не корректный JSON | Цей файл — некоректний JSON
+The empty list will be removed. | Пустой список будет удалён. | Порожній список буде видалено.
+The next seven days, then everything later | Ближайшие семь дней, а дальше — всё остальное | Найближчі сім днів, а далі — усе інше
+This device has no local copy of your tasks yet. Connect once and they will be available offline from then on. | На этом устройстве ещё нет копии ваших задач. Подключитесь один раз — и они будут доступны без сети. | На цьому пристрої ще немає копії ваших завдань. Підключіться один раз — і вони будуть доступні без мережі.
+This weekend | В эти выходные | Цими вихідними
+Thu | Чт | Чт
+Today progress | Прогресс за сегодня | Прогрес за сьогодні
+Tue | Вт | Вт
+Updated with the latest changes | Обновлено до последних изменений | Оновлено до останніх змін
+Wed | Ср | Ср
+Week starts on Monday | Неделя начинается с понедельника | Тиждень починається з понеділка
+Work | Работа | Робота
+You are offline | Нет сети | Немає мережі
+Your data lives in your own Puter account, not on our servers | Ваши данные хранятся в вашем аккаунте YanOS | Ваші дані зберігаються у вашому акаунті YanOS | Twoje dane są przechowywane na Twoim koncie YanOS | Your data lives in your YanOS account
+Your data stays in your Puter account and reappears when you sign back in. | Ваши данные остаются в аккаунте YanOS. | Ваші дані лишаються в акаунті YanOS. | Twoje dane pozostają na koncie YanOS. | Your data stays in your YanOS account.
+Your day, sorted | Ваш день разложен по полочкам | Ваш день розкладено по поличках
+after completion | после выполнения | після виконання
+errands, waiting-on… | дела, ожидание… | справи, очікування…
+in the quick-add bar. | в строке быстрого ввода. | у рядку швидкого введення.
+next week | на следующей неделе | наступного тижня
+no date | без даты | без дати
+open task | открытая задача | відкрите завдання
+recent completion | недавнее выполнение | нещодавнє виконання
+p:{1} across your lists | {1} во всех списках | {1} в усіх списках
+p:{1} days before | За {1} дн. | За {1} дн.
+p:{1} due today | На сегодня: {1} | На сьогодні: {1}
+p:{1} hours before | За {1} ч | За {1} год
+p:{1} minutes before | За {1} мин | За {1} хв
+p:{1} reminders while you were away. First: "{2}" | Напоминаний, пока вас не было: {1}. Первое: «{2}» | Нагадувань, поки вас не було: {1}. Перше: «{2}»
+p:{1} task{2} moved to today | Перенесено на сегодня: {1} | Перенесено на сьогодні: {1}
+p:Actions for {1} | Действия: {1} | Дії: {1}
+p:Delete "{1}"? | Удалить «{1}»? | Видалити «{1}»?
+p:Done. Next: {1} | Готово. Следующая: {1} | Готово. Наступне: {1}
+p:Due {1} | Срок: {1} | Термін: {1}
+p:Every {1} | Каждые {1} | Кожні {1}
+p:List: {1} | Список: {1} | Список: {1}
+p:Mark subtask {1} done | Отметить подзадачу {1} | Позначити підзавдання {1}
+p:Open list: {1} | Открыть список: {1} | Відкрити список: {1}
+p:Open task: {1} | Открыть задачу: {1} | Відкрити завдання: {1}
+p:Reminder: {1} | Напоминание: {1} | Нагадування: {1}
+p:Reminder {1} | Напоминание {1} | Нагадування {1}
+p:Remove {1} | Убрать {1} | Прибрати {1}
+p:Remove {1}? | Убрать {1}? | Прибрати {1}?
+p:Remove tag {1} | Убрать тег {1} | Прибрати тег {1}
+p:Show {1} | Показать {1} | Показати {1}
+p:Show tasks tagged {1} | Задачи с тегом {1} | Завдання з тегом {1}
+p:Skipped. Next: {1} | Пропущено. Следующая: {1} | Пропущено. Наступне: {1}
+p:Subtask {1} | Подзадача {1} | Підзавдання {1}
+p:Subtasks of {1} | Подзадачи: {1} | Підзавдання: {1}
+p:The list and its {1} task{2} will be removed. This cannot be undone. | Список и задачи в нём ({1}) будут удалены. Это нельзя отменить. | Список і завдання в ньому ({1}) буде видалено. Це не можна скасувати.

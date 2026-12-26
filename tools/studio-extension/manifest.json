@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "YanOS Studio",
+  "version": "1.0.1",
+  "description": "Your own Gemini and ChatGPT work for YanOS Studio: prompts from your AI agent go in, pictures go straight into your project.",
+  "permissions": ["storage", "alarms", "tabs"],
+  "host_permissions": [
+    "__YANOS_ORIGIN__/*",
+    "https://gemini.google.com/*",
+    "https://chatgpt.com/*",
+    "https://*.googleusercontent.com/*",
+    "https://*.oaiusercontent.com/*"
+  ],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    { "matches": ["https://gemini.google.com/*", "https://chatgpt.com/*"], "js": ["providers.js", "content.js"], "run_at": "document_idle" },
+    { "matches": ["__YANOS_ORIGIN__/*"], "js": ["yanos.js"], "run_at": "document_start" }
+  ],
+  "action": { "default_popup": "popup.html", "default_title": "YanOS Studio", "default_icon": { "128": "icon128.png" } },
+  "icons": { "128": "icon128.png" }
+}

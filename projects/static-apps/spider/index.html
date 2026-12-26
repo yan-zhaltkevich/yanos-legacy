@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Spider Solitaire</title>
+<script src="/_yanos/sdk.js"></script>
+<style>
+  :root { --top: 56px; --bg: #f4f4f6; --surface: #fff; --surface2: #efeff2; --text: #121216; --text2: #5f5f6b; --text3: #9898a3; --accent: #2f6fed;
+    --border: rgba(0,0,0,.08); --red: #c62828; --black: #1b1b1f; --blue: #1f5fc2; --green: #1d8a4a; --gold: #d9a536;
+    --table: radial-gradient(120% 90% at 50% 0%, #2f8a5a 0%, #1d6b43 60%, #155535 100%); }
+  .dark { --bg: #0f1012; --surface: #18191c; --surface2: #222327; --text: #f1f1f3; --text2: #a3a3ad; --text3: #6f6f79; --accent: #4d8dff; --border: rgba(255,255,255,.08); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text);
+    font: 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; -webkit-user-select: none; touch-action: none; }
+  #app { position: fixed; inset: var(--top) 0 0 0; display: flex; flex-direction: column; }
+  /* toolbar */
+  .bar { display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: var(--surface); border-bottom: 1px solid var(--border); z-index: 5; }
+  .bar .info { flex: 1; min-width: 0; display: flex; gap: 14px; font-size: 13px; color: var(--text2); white-space: nowrap; overflow: hidden; }
+  .bar .info b { color: var(--text); font-variant-numeric: tabular-nums; }
+  .ib { height: 36px; min-width: 36px; padding: 0 10px; border: 0; border-radius: 10px; background: var(--surface2); color: var(--text); display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: transform .1s, background .15s; }
+  .ib:active { transform: scale(.94); } .ib:disabled { opacity: .4; cursor: default; }
+  .ib svg { width: 20px; height: 20px; fill: currentColor; } .ib .l { display: none; } @media (min-width: 720px) { .ib .l { display: inline; } }
+  /* table */
+  #board { position: relative; flex: 1; overflow: hidden; background: var(--table); }
+  .slot { position: absolute; border-radius: var(--r); border: 2px dashed rgba(255,255,255,.22); }
+  .slot.stock { border-style: solid; border-color: rgba(255,255,255,.15); display: grid; place-items: center; color: rgba(255,255,255,.6); font-weight: 700; cursor: pointer; }
+  .card { position: absolute; left: 0; top: 0; width: var(--cw); height: var(--ch); border-radius: var(--r); will-change: transform;
+    transition: transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .15s; cursor: pointer; }
+  .card.noanim { transition: none; }
+  .card .face, .card .back { position: absolute; inset: 0; border-radius: inherit; backface-visibility: hidden; transition: transform .28s; }
+  .card .face { background: #fdfdfb; border: 1px solid rgba(0,0,0,.18); box-shadow: 0 1px 2px rgba(0,0,0,.18); overflow: hidden; }
+  .card .back { transform: rotateY(180deg); border: 1px solid rgba(0,0,0,.3); box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+  .card.down .face { transform: rotateY(180deg); } .card.down .back { transform: rotateY(0); }
+  .card.drag { transition: none; z-index: 900 !important; } .card.drag .face { box-shadow: 0 10px 24px rgba(0,0,0,.35); }
+  .card.hint .face { box-shadow: 0 0 0 3px var(--gold), 0 4px 14px rgba(0,0,0,.3); }
+  .card.shake { animation: shake .3s; } @keyframes shake { 25% { margin-left: -5px; } 75% { margin-left: 5px; } }
+  .slot.hint { border-color: var(--gold); border-style: solid; }
+  /* card faces */
+  .idx { position: absolute; display: flex; flex-direction: column; align-items: center; line-height: .95; font-weight: 700; letter-spacing: -.5px; }
+  .idx.tl { top: 4%; left: 6%; } .idx.br { bottom: 4%; right: 6%; transform: rotate(180deg); }
+  .idx .r { font-size: calc(var(--cw) * .25); } .idx .s { font-size: calc(var(--cw) * .2); }
+  .pip { position: absolute; inset: 0; display: grid; place-items: center; font-size: calc(var(--cw) * .5); }
+  .court { position: absolute; left: 22%; right: 22%; top: 18%; bottom: 18%; border-radius: calc(var(--r) * .7); display: grid; place-items: center;
+    font-family: Georgia, "Times New Roman", serif; font-weight: 700; font-size: calc(var(--cw) * .42); }
+  .court small { position: absolute; bottom: 6%; font-size: calc(var(--cw) * .17); }
+  .c-red { color: var(--red); } .c-black { color: var(--black); } .c-blue { color: var(--blue); } .c-green { color: var(--green); }
+  .court.c-red { background: linear-gradient(160deg, #fdecea, #f8d7d3); box-shadow: inset 0 0 0 1.5px rgba(198,40,40,.35); }
+  .court.c-black { background: linear-gradient(160deg, #eef0f4, #dfe3ea); box-shadow: inset 0 0 0 1.5px rgba(27,27,31,.25); }
+  .court.c-blue { background: linear-gradient(160deg, #e9f0fc, #d6e3f8); box-shadow: inset 0 0 0 1.5px rgba(31,95,194,.3); }
+  .court.c-green { background: linear-gradient(160deg, #e7f5ec, #d2ecdc); box-shadow: inset 0 0 0 1.5px rgba(29,138,74,.3); }
+  /* face styles */
+  .f-modern .idx .r { font-size: calc(var(--cw) * .34); } .f-modern .idx .s { font-size: calc(var(--cw) * .24); } .f-modern .idx.br { display: none; }
+  .f-modern .pip { font-size: calc(var(--cw) * .62); opacity: .9; align-items: end; padding-bottom: 10%; }
+  .f-modern .court { top: 34%; bottom: 8%; left: 14%; right: 14%; font-size: calc(var(--cw) * .36); }
+  .f-mini .face { background: #f7f5ef; } .f-mini .idx .r { font-size: calc(var(--cw) * .3); } .f-mini .pip { opacity: .16; font-size: calc(var(--cw) * .9); }
+  .f-mini .court { background: none !important; box-shadow: none !important; opacity: .9; }
+  /* backs */
+  .b-navy .back { background: repeating-linear-gradient(45deg, rgba(255,255,255,.08) 0 2px, transparent 2px 9px), repeating-linear-gradient(-45deg, rgba(255,255,255,.08) 0 2px, transparent 2px 9px),
+    linear-gradient(160deg, #23408e, #182c63); box-shadow: inset 0 0 0 4px #f5f3ee, inset 0 0 0 5px rgba(0,0,0,.2); }
+  .b-crimson .back { background: radial-gradient(circle at 50% 50%, rgba(255,255,255,.14) 18%, transparent 19%) 0 0 / 10px 10px, linear-gradient(160deg, #b3263a, #7d1625);
+    box-shadow: inset 0 0 0 4px #f5f3ee, inset 0 0 0 5px rgba(0,0,0,.2); }
+  .b-emerald .back { background: linear-gradient(135deg, rgba(255,255,255,.1) 25%, transparent 25%) -6px 0 / 12px 12px, linear-gradient(225deg, rgba(255,255,255,.1) 25%, transparent 25%) -6px 0 / 12px 12px,
+    linear-gradient(160deg, #1d7a52, #0f523a); box-shadow: inset 0 0 0 4px #f5f3ee, inset 0 0 0 5px rgba(0,0,0,.2); }
+  .b-yanos .back { background: radial-gradient(circle at 50% 50%, rgba(255,255,255,.95) 0 14%, transparent 15%), radial-gradient(circle at 50% 50%, transparent 0 22%, rgba(255,255,255,.25) 23% 25%, transparent 26%),
+    linear-gradient(150deg, #5b9bff, #2f5fd0 70%, #2449a8); box-shadow: inset 0 0 0 4px rgba(255,255,255,.9), inset 0 0 0 5px rgba(0,0,0,.15); }
+  .b-wood .back { background: repeating-linear-gradient(95deg, rgba(0,0,0,.08) 0 3px, transparent 3px 11px), linear-gradient(160deg, #9a6a3c, #6b4423); box-shadow: inset 0 0 0 4px #efe6d6, inset 0 0 0 5px rgba(0,0,0,.25); }
+  .b-graphite .back { background: linear-gradient(27deg, #2a2b30 5px, transparent 5px) 0 5px / 10px 10px, linear-gradient(207deg, #2a2b30 5px, transparent 5px) 10px 0 / 10px 10px,
+    linear-gradient(27deg, #232428 5px, transparent 5px) 0 10px / 10px 10px, linear-gradient(207deg, #232428 5px, transparent 5px) 10px 5px / 10px 10px, #1c1d21;
+    box-shadow: inset 0 0 0 4px #c9a24a, inset 0 0 0 5px rgba(0,0,0,.3); }
+  /* overlays */
+  .scrim { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 1000; display: flex; align-items: flex-end; justify-content: center; animation: fade .15s; }
+  @media (min-width: 720px) { .scrim { align-items: center; } }
+  @keyframes fade { from { opacity: 0; } }
+  .sheet { width: min(520px, 100%); max-height: calc(100% - var(--top) - 10px); overflow: auto; background: var(--surface); border-radius: 22px 22px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+    animation: up .2s cubic-bezier(.2,.8,.2,1); }
+  @media (min-width: 720px) { .sheet { border-radius: 22px; } }
+  @keyframes up { from { transform: translateY(30px); opacity: .5; } }
+  .sheet h3 { margin: 0 0 12px; font-size: 19px; } .sheet h4 { margin: 16px 0 8px; font-size: 13px; color: var(--text2); font-weight: 600; text-transform: uppercase; letter-spacing: .3px; }
+  .seg { display: flex; gap: 3px; padding: 3px; border-radius: 12px; background: var(--surface2); }
+  .seg button { flex: 1; height: 38px; border: 0; border-radius: 9px; background: none; color: var(--text2); font: inherit; font-weight: 600; font-size: 14px; cursor: pointer; }
+  .seg button.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+  .swatches { display: flex; gap: 10px; flex-wrap: wrap; } .sw { width: 48px; height: 66px; border-radius: 8px; position: relative; cursor: pointer; border: 2px solid transparent; }
+  .sw.on { border-color: var(--accent); } .sw.table { width: 54px; height: 40px; border-radius: 10px; }
+  .sw .card { position: relative; --cw: 44px; --ch: 62px; --r: 6px; transition: none; cursor: pointer; }
+  .row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 15px; }
+  .row:last-child { border: 0; } .row span { color: var(--text2); }
+  .btns { display: flex; gap: 8px; margin-top: 16px; } .btn { flex: 1; height: 46px; border: 0; border-radius: 12px; background: var(--accent); color: #fff; font: inherit; font-weight: 600; font-size: 15px; cursor: pointer; }
+  .btn.flat { background: var(--surface2); color: var(--text); }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: rgba(20,20,24,.92); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14px; z-index: 1100; animation: fade .15s; max-width: 90%; text-align: center; }
+  .win { text-align: center; } .win .big { font-size: 40px; font-weight: 800; margin: 6px 0; } .win p { color: var(--text2); margin: 4px 0 0; }
+  .board-msg { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); color: rgba(255,255,255,.8); font-size: 14px; text-align: center; pointer-events: none; }
+  .fly { animation: fly 1.4s cubic-bezier(.3,.6,.4,1) forwards; } @keyframes fly { 40% { opacity: 1; } 100% { transform: var(--to); opacity: 0; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="bar">
+    <button class="ib" data-a="menu" aria-label="menu"><svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button>
+    <div class="info"><span data-t="score"></span> <b data-v="score">500</b><span data-t="moves"></span> <b data-v="moves">0</b><span data-v="time">0:00</span></div>
+    <button class="ib" data-a="undo" aria-label="undo"><svg viewBox="0 0 24 24"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg><span class="l" data-t="undo"></span></button>
+    <button class="ib" data-a="hint" aria-label="hint"><svg viewBox="0 0 24 24"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/></svg><span class="l" data-t="hint"></span></button>
+  </div>
+  <div id="board"></div>
+</div>
+<script>
+(() => {
+  // ---------- texts ----------
+  const TX = {
+    en: { score: "Score", moves: "Moves", undo: "Undo", hint: "Hint", menu: "Game", newGame: "New game", daily: "Daily game", suits: "Suits", s1: "1 suit · easy", s2: "2 suits · medium", s4: "4 suits · hard",
+      look: "Look", faces: "Cards", backs: "Back", table: "Table", stats: "Statistics", played: "Played", won: "Won", best: "Best score", streak: "Win streak", fastest: "Fastest win",
+      top: "Top players", noTop: "No results yet — win a game!", noMoves: "No moves left. Undo, deal or start again.", emptyDeal: "Fill every column before dealing.", noStock: "The stock is empty.",
+      won_t: "You won!", wonP: "{moves} moves · {time}", again: "Play again", close: "Close", deal: "Deal", left: "{n} left", sure: "Start a new game? This one will be counted as lost.",
+      yes: "New game", no: "Keep playing", classic: "Classic", modern: "Large", mini: "Minimal", dailyDone: "Today's game is already won — try another level.", hintNone: "No useful move — deal new cards." },
+    ru: { score: "Очки", moves: "Ходы", undo: "Отмена", hint: "Подсказка", menu: "Игра", newGame: "Новая игра", daily: "Игра дня", suits: "Масти", s1: "1 масть · легко", s2: "2 масти · средне", s4: "4 масти · сложно",
+      look: "Вид", faces: "Карты", backs: "Рубашка", table: "Стол", stats: "Статистика", played: "Сыграно", won: "Побед", best: "Лучший счёт", streak: "Побед подряд", fastest: "Быстрейшая победа",
+      top: "Лучшие игроки", noTop: "Пока нет результатов — выиграйте партию!", noMoves: "Ходов больше нет. Отмените ход, раздайте или начните заново.", emptyDeal: "Перед раздачей заполните все столбцы.", noStock: "Колода закончилась.",
+      won_t: "Победа!", wonP: "{moves} ходов · {time}", again: "Сыграть ещё", close: "Закрыть", deal: "Раздать", left: "осталось {n}", sure: "Начать новую игру? Эта будет засчитана как проигрыш.",
+      yes: "Новая игра", no: "Продолжить", classic: "Классика", modern: "Крупные", mini: "Минимализм", dailyDone: "Игра дня уже выиграна — попробуйте другой уровень.", hintNone: "Полезных ходов нет — раздайте карты." },
+    pl: { score: "Punkty", moves: "Ruchy", undo: "Cofnij", hint: "Podpowiedź", menu: "Gra", newGame: "Nowa gra", daily: "Gra dnia", suits: "Kolory", s1: "1 kolor · łatwo", s2: "2 kolory · średnio", s4: "4 kolory · trudno",
+      look: "Wygląd", faces: "Karty", backs: "Rewers", table: "Stół", stats: "Statystyki", played: "Rozegrane", won: "Wygrane", best: "Najlepszy wynik", streak: "Seria wygranych", fastest: "Najszybsza wygrana",
+      top: "Najlepsi gracze", noTop: "Brak wyników — wygraj grę!", noMoves: "Brak ruchów. Cofnij, rozdaj lub zacznij od nowa.", emptyDeal: "Przed rozdaniem wypełnij wszystkie kolumny.", noStock: "Talia jest pusta.",
+      won_t: "Wygrana!", wonP: "{moves} ruchów · {time}", again: "Zagraj ponownie", close: "Zamknij", deal: "Rozdaj", left: "zostało {n}", sure: "Zacząć nową grę? Ta zostanie liczona jako przegrana.",
+      yes: "Nowa gra", no: "Graj dalej", classic: "Klasyczne", modern: "Duże", mini: "Minimalne", dailyDone: "Gra dnia już wygrana — spróbuj innego poziomu.", hintNone: "Brak dobrego ruchu — rozdaj karty." },
+    uk: { score: "Очки", moves: "Ходи", undo: "Скасувати", hint: "Підказка", menu: "Гра", newGame: "Нова гра", daily: "Гра дня", suits: "Масті", s1: "1 масть · легко", s2: "2 масті · середньо", s4: "4 масті · складно",
+      look: "Вигляд", faces: "Карти", backs: "Сорочка", table: "Стіл", stats: "Статистика", played: "Зіграно", won: "Перемог", best: "Найкращий рахунок", streak: "Перемог поспіль", fastest: "Найшвидша перемога",
+      top: "Найкращі гравці", noTop: "Поки немає результатів — виграйте партію!", noMoves: "Ходів більше немає. Скасуйте хід, роздайте або почніть знову.", emptyDeal: "Перед роздачею заповніть усі стовпці.", noStock: "Колода закінчилася.",
+      won_t: "Перемога!", wonP: "{moves} ходів · {time}", again: "Зіграти ще", close: "Закрити", deal: "Роздати", left: "залишилось {n}", sure: "Почати нову гру? Ця буде зарахована як програш.",
+      yes: "Нова гра", no: "Продовжити", classic: "Класика", modern: "Великі", mini: "Мінімалізм", dailyDone: "Гру дня вже виграно — спробуйте інший рівень.", hintNone: "Корисних ходів немає — роздайте карти." },
+  };
+  let L = TX.en;
+  const t = (k, v = {}) => Object.entries(v).reduce((s, [a, b]) => s.split(`{${a}}`).join(b), L[k] || TX.en[k] || k);
+
+  // ---------- state ----------
+  const SUITS = ["♠", "♥", "♦", "♣"], RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+  const board = document.getElementById("board");
+  let prefs = { suits: 1, face: "classic", back: "yanos", table: "green" };
+  let stats = {};                               // per level: { played, won, best, streak, fastest }
+  let G = null;                                 // the game
+  let els = [];                                 // card elements by id
+  let undo = [];
+  let timer = null, geo = null, busy = false;
+  const TABLES = { green: "radial-gradient(120% 90% at 50% 0%, #2f8a5a 0%, #1d6b43 60%, #155535 100%)", blue: "radial-gradient(120% 90% at 50% 0%, #2f6aa8 0%, #1e4f86 60%, #173d68 100%)",
+    graphite: "radial-gradient(120% 90% at 50% 0%, #3a3d44 0%, #2a2c31 60%, #1f2024 100%)", wine: "radial-gradient(120% 90% at 50% 0%, #8a2f45 0%, #6b2033 60%, #521827 100%)",
+    sand: "radial-gradient(120% 90% at 50% 0%, #e6d6b4 0%, #d4c096 60%, #c2ab7c 100%)" };
+  const BACKS = ["yanos", "navy", "crimson", "emerald", "wood", "graphite"], FACES = ["classic", "modern", "mini"];
+
+  const rng = (seed) => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let x = Math.imul(seed ^ seed >>> 15, 1 | seed); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  const hash = (s) => [...s].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261);
+  const color = (suit) => prefs.face === "modern" ? ["c-black", "c-red", "c-blue", "c-green"][suit] : suit === 1 || suit === 2 ? "c-red" : "c-black";
+
+  function newGame(suits = prefs.suits, daily = false) {
+    const seed = daily ? hash(`${today()}:${suits}`) : (Math.random() * 2 ** 31) | 0, rand = rng(seed);
+    const use = suits === 1 ? [0] : suits === 2 ? [0, 1] : [0, 1, 2, 3];
+    const cards = [];
+    for (let i = 0; i < 104; i++) cards.push({ id: i, rank: i % 13 + 1, suit: use[Math.floor(i / 13) % use.length], up: false });
+    for (let i = cards.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [cards[i], cards[j]] = [cards[j], cards[i]]; }
+    const cols = Array.from({ length: 10 }, () => []);
+    let k = 0;
+    for (let c = 0; c < 10; c++) for (let n = 0; n < (c < 4 ? 6 : 5); n++) cols[c].push(cards[k++]);
+    cols.forEach((c) => { c[c.length - 1].up = true; });
+    G = { cols, stock: cards.slice(k), done: [], suits, daily: daily ? today() : "", score: 500, moves: 0, time: 0, won: false, started: false };
+    undo = [];
+    const lv = stats[suits] || (stats[suits] = { played: 0, won: 0, best: 0, streak: 0, fastest: 0 });
+    buildCards(true);
+    save();
+  }
+
+  // ---------- rules ----------
+  const runFrom = (col, i) => {                 // can the cards from i to the end move together? (same suit, descending)
+    const c = G.cols[col];
+    if (i < 0 || i >= c.length || !c[i].up) return false;
+    for (let j = i; j < c.length - 1; j++) if (c[j + 1].suit !== c[j].suit || c[j + 1].rank !== c[j].rank - 1) return false;
+    return true;
+  };
+  const canDrop = (card, to) => { const c = G.cols[to]; return !c.length || c[c.length - 1].rank === card.rank + 1; };
+  const snapshot = () => JSON.stringify({ cols: G.cols, stock: G.stock, done: G.done, score: G.score, moves: G.moves });
+  function pushUndo() { undo.push(snapshot()); if (undo.length > 300) undo.shift(); }
+
+  function move(from, i, to, quiet = false) {
+    if (from === to || !runFrom(from, i) || !canDrop(G.cols[from][i], to)) return false;
+    pushUndo();
+    const moving = G.cols[from].splice(i);
+    G.cols[to].push(...moving);
+    flipTop(from);
+    G.moves++; G.score = Math.max(0, G.score - 1); start();
+    collect(to);
+    if (!quiet) haptic("light");
+    render(); save(); checkWin();
+    return true;
+  }
+  function flipTop(col) { const c = G.cols[col]; if (c.length && !c[c.length - 1].up) c[c.length - 1].up = true; }
+  function collect(col) {                       // a full suit K..A on top goes away
+    const c = G.cols[col];
+    if (c.length < 13) return;
+    const i = c.length - 13;
+    if (c[i].rank !== 13 || !runFrom(col, i)) return;
+    const run = c.splice(i);
+    G.done.push(run);
+    G.score += 100;
+    flipTop(col);
+    haptic("success");
+  }
+  function deal() {
+    if (!G.stock.length) return toast(t("noStock"));
+    if (G.cols.some((c) => !c.length)) return toast(t("emptyDeal"));
+    pushUndo();
+    const ten = G.stock.splice(G.stock.length - 10);
+    ten.forEach((card, n) => { card.up = true; G.cols[n].push(card); });
+    G.moves++; start();
+    for (let c = 0; c < 10; c++) collect(c);
+    haptic("medium");
+    render(true); save(); checkWin();
+  }
+  function doUndo() {
+    if (!undo.length || G.won) return;
+    const s = JSON.parse(undo.pop());
+    Object.assign(G, s, { score: Math.max(0, s.score - 1) });
+    relink(); render(); save();
+  }
+  /** After undo / load the card objects are new: link every element to its card again by id. */
+  function relink() { const all = [...G.cols.flat(), ...G.stock, ...G.done.flat()]; all.forEach((c) => { cardById[c.id] = c; }); }
+  let cardById = {};
+
+  function hint() {
+    clearHint();
+    const best = moves()[0];
+    if (!best) { if (G.stock.length) { document.querySelector(".slot.stock")?.classList.add("hint"); setTimeout(clearHint, 1200); } return toast(t(G.stock.length ? "hintNone" : "noMoves")); }
+    const src = G.cols[best.from].slice(best.i);
+    src.forEach((c) => els[c.id].classList.add("hint"));
+    const dst = G.cols[best.to];
+    if (dst.length) els[dst[dst.length - 1].id].classList.add("hint"); else document.querySelector(`.slot[data-col="${best.to}"]`)?.classList.add("hint");
+    setTimeout(clearHint, 1400);
+  }
+  function clearHint() { document.querySelectorAll(".hint").forEach((e) => e.classList.remove("hint")); }
+  /** Possible moves, the most useful first: building in suit, opening a hidden card, freeing a column. */
+  function moves() {
+    const out = [];
+    for (let f = 0; f < 10; f++) {
+      const c = G.cols[f];
+      for (let i = c.length - 1; i >= 0; i--) {
+        if (!runFrom(f, i)) break;
+        const card = c[i];
+        for (let to = 0; to < 10; to++) {
+          if (to === f || !canDrop(card, to)) continue;
+          const dst = G.cols[to], below = c[i - 1];
+          if (!dst.length && i === 0) continue;                         // moving a whole column to an empty one does nothing
+          let v = 0;
+          if (dst.length && dst[dst.length - 1].suit === card.suit) v += 20 + (13 - card.rank);
+          if (below && !below.up) v += 15;
+          if (below && below.up && below.rank === card.rank + 1 && below.suit === card.suit) v -= 30;   // breaking a good run
+          if (i === 0) v += 8;
+          if (!dst.length) v -= 6;
+          out.push({ from: f, i, to, v });
+        }
+      }
+    }
+    return out.sort((a, b) => b.v - a.v);
+  }
+  /** Tap on a card: move it (with the cards above) to the best place. */
+  function autoMove(col, i) {
+    if (!runFrom(col, i)) return shake(G.cols[col][i]);
+    const card = G.cols[col][i];
+    const opts = [];
+    for (let to = 0; to < 10; to++) {
+      if (to === col || !canDrop(card, to)) continue;
+      const d = G.cols[to];
+      opts.push({ to, v: !d.length ? (i === 0 ? -99 : 1) : d[d.length - 1].suit === card.suit ? 10 : 5 });
+    }
+    opts.sort((a, b) => b.v - a.v);
+    if (!opts.length || opts[0].v < 0) return shake(card);
+    move(col, i, opts[0].to);
+  }
+  function shake(card) { const e = els[card.id]; e.classList.remove("shake"); void e.offsetWidth; e.classList.add("shake"); haptic("error"); }
+
+  function checkWin() {
+    if (G.done.length < 8 || G.won) return;
+    G.won = true; stopTimer();
+    const lv = stats[G.suits];
+    lv.won++; lv.streak = (lv.streak || 0) + 1; lv.best = Math.max(lv.best || 0, G.score); lv.fastest = lv.fastest ? Math.min(lv.fastest, G.time) : G.time;
+    if (G.daily) stats.daily = { ...(stats.daily || {}), [`${G.daily}:${G.suits}`]: true };
+    saveStats(); save();
+    try { YanOS.scores.submit(`s${G.suits}`, G.score); } catch (e) {}
+    celebrate();
+    setTimeout(() => sheet(`<div class="win"><h3>${t("won_t")}</h3><div class="big">${G.score}</div><p>${t("wonP", { moves: G.moves, time: fmt(G.time) })}</p>
+      <div class="btns"><button class="btn" data-x="again">${t("again")}</button></div></div>`, (a) => { if (a === "again") { countPlay(); newGame(); } }), 1500);
+  }
+  function celebrate() {                        // the finished suits jump off the table
+    const all = G.done.flat();
+    all.forEach((c, n) => setTimeout(() => {
+      const e = els[c.id]; e.style.zIndex = 800 + n;
+      const dx = (Math.random() - .5) * geo.W * 1.2, dy = geo.H * (0.6 + Math.random() * 0.6);
+      e.style.setProperty("--to", `${e.style.transform} translate(${dx}px, ${dy}px) rotate(${(Math.random() - .5) * 720}deg)`);
+      e.classList.add("fly");
+    }, n * 12));
+  }
+
+  // ---------- drawing ----------
+  function layout() {
+    const W = board.clientWidth, H = board.clientHeight;
+    const gap = Math.max(4, Math.min(12, W * 0.01));
+    const cw = Math.min(110, (W - gap * 11) / 10, H / (3.4 * 1.4));       // ten columns across, and room for long columns
+    const ch = cw * 1.4, r = Math.max(4, cw * 0.09);
+    board.style.setProperty("--cw", cw + "px"); board.style.setProperty("--ch", ch + "px"); board.style.setProperty("--r", r + "px");
+    const x = (c) => gap + c * (cw + gap);
+    geo = { W, H, gap, cw, ch, x, tabY: ch + gap * 2 };
+    return geo;
+  }
+  function slots() {
+    const { x, gap, ch, cw, tabY } = geo;
+    let html = `<div class="slot stock" data-a="deal" style="left:${x(9)}px;top:${gap}px;width:${cw}px;height:${ch}px"></div>`;
+    for (let c = 0; c < 10; c++) html += `<div class="slot" data-col="${c}" style="left:${x(c)}px;top:${tabY}px;width:${cw}px;height:${ch}px"></div>`;
+    return html;
+  }
+  function faceHtml(card) {
+    const s = SUITS[card.suit], r = RANKS[card.rank - 1], col = color(card.suit);
+    const center = card.rank > 10 ? `<div class="court ${col}">${r}<small>${s}</small></div>` : `<div class="pip ${col}">${s}</div>`;
+    return `<div class="face"><div class="idx tl ${col}"><span class="r">${r}</span><span class="s">${s}</span></div>${center}<div class="idx br ${col}"><span class="r">${r}</span><span class="s">${s}</span></div></div><div class="back"></div>`;
+  }
+  function buildCards(dealAnim = false) {
+    layout();
+    relink();
+    board.className = `f-${prefs.face} b-${prefs.back}`;
+    board.style.background = TABLES[prefs.table] || TABLES.green;
+    board.innerHTML = slots();
+    els = [];
+    const all = [...G.cols.flat(), ...G.stock, ...G.done.flat()];
+    for (const card of all) {
+      const e = document.createElement("div");
+      e.className = "card noanim"; e.dataset.id = card.id; e.innerHTML = faceHtml(card);
+      els[card.id] = e; board.appendChild(e);
+    }
+    if (dealAnim) {                              // everything starts on the stock and flies to its place
+      const sx = geo.x(9), sy = geo.gap;
+      all.forEach((c) => { els[c.id].style.transform = `translate(${sx}px, ${sy}px)`; els[c.id].classList.add("down"); });
+      requestAnimationFrame(() => requestAnimationFrame(() => { all.forEach((c) => els[c.id].classList.remove("noanim")); render(true); }));
+    } else { render(); requestAnimationFrame(() => els.forEach((e) => e && e.classList.remove("noanim"))); }
+    updateBar();
+  }
+  /** Every card goes to where it belongs (CSS transitions make it move smoothly). */
+  function render(stagger = false) {
+    const { x, gap, ch, cw, tabY, H } = geo;
+    let order = 0;
+    // foundation: finished suits stacked on the left of the top row
+    G.done.forEach((run, n) => run.forEach((c, k) => place(c, x(0) + n * Math.min(cw * 0.32, (x(8) - x(0)) / 8), gap, true, 100 + n * 13 + k, 0)));
+    // stock: one pile per remaining deal
+    const deals = Math.ceil(G.stock.length / 10);
+    G.stock.forEach((c, k) => { const pile = Math.floor(k / 10); place(c, x(9) - pile * Math.min(10, cw * 0.12), gap, false, 50 + k, 0); });
+    const stockSlot = board.querySelector(".slot.stock"); if (stockSlot) stockSlot.textContent = deals ? "" : "↺";
+    // columns: squeeze the overlap so the longest column fits
+    const avail = H - tabY - gap;
+    G.cols.forEach((col, ci) => {
+      const down = col.filter((c) => !c.up).length, up = col.length - down;
+      let fd = ch * 0.11, fu = ch * 0.28;
+      const need = down * fd + Math.max(0, up - 1) * fu + ch;
+      if (need > avail) { const k = (avail - ch) / Math.max(1, down * fd + Math.max(0, up - 1) * fu); fd = Math.max(3, fd * k); fu = Math.max(9, fu * k); }
+      let y = tabY;
+      col.forEach((c, i) => { place(c, x(ci), y, c.up, 200 + i, stagger ? order++ : 0); y += c.up ? fu : fd; });
+    });
+    updateBar();
+  }
+  function place(card, px, py, up, z, delayN) {
+    const e = els[card.id];
+    if (!e) return;
+    e.style.zIndex = z;
+    e.dataset.x = px; e.dataset.y = py;
+    e.style.transitionDelay = delayN ? `${Math.min(delayN, 60) * 14}ms` : "0ms";
+    e.style.transform = `translate(${px}px, ${py}px)`;
+    e.classList.toggle("down", !up);
+  }
+  function updateBar() {
+    document.querySelector('[data-v="score"]').textContent = G.score;
+    document.querySelector('[data-v="moves"]').textContent = G.moves;
+    document.querySelector('[data-v="time"]').textContent = fmt(G.time);
+    document.querySelector('[data-a="undo"]').disabled = !undo.length || G.won;
+  }
+  const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  function start() { if (!G.started) { G.started = true; countPlay(); } if (!timer && !G.won) timer = setInterval(() => { if (document.hidden) return; G.time++; updateBar(); if (G.time % 10 === 0) save(); }, 1000); }
+  function stopTimer() { clearInterval(timer); timer = null; }
+  function countPlay() { if (G && G.started && !G.counted) { G.counted = true; const lv = stats[G.suits] || (stats[G.suits] = { played: 0, won: 0, best: 0, streak: 0, fastest: 0 }); lv.played++; saveStats(); } }
+
+  // ---------- pointer: tap to auto-move, drag to move ----------
+  let drag = null;
+  board.addEventListener("pointerdown", (e) => {
+    if (busy || G.won) return;
+    if (e.target.closest('[data-a="deal"]')) return;
+    const el = e.target.closest(".card");
+    if (!el) return;
+    const card = cardById[el.dataset.id];
+    const col = G.cols.findIndex((c) => c.includes(card));
+    if (col < 0) { if (G.stock.includes(card)) deal(); return; }
+    const i = G.cols[col].indexOf(card);
+    clearHint();
+    drag = { col, i, x0: e.clientX, y0: e.clientY, moved: false, ok: runFrom(col, i), cards: G.cols[col].slice(i) };
+    board.setPointerCapture(e.pointerId);
+  });
+  board.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+    if (!drag.moved && Math.hypot(dx, dy) < 7) return;
+    if (!drag.ok) return;
+    if (!drag.moved) { drag.moved = true; drag.cards.forEach((c, k) => { const el = els[c.id]; el.classList.add("drag"); el.style.zIndex = 900 + k; }); }
+    drag.cards.forEach((c) => { const el = els[c.id]; el.style.transform = `translate(${+el.dataset.x + dx}px, ${+el.dataset.y + dy}px)`; });
+  });
+  const endDrag = (e) => {
+    if (!drag) return;
+    const d = drag; drag = null;
+    if (!d.moved) { autoMove(d.col, d.i); return; }
+    d.cards.forEach((c) => els[c.id].classList.remove("drag"));
+    const r = board.getBoundingClientRect();
+    const first = els[d.cards[0].id], cx = +first.dataset.x + (e.clientX - d.x0) + geo.cw / 2;
+    let to = -1, bestDist = Infinity;
+    for (let c = 0; c < 10; c++) { const dist = Math.abs(geo.x(c) + geo.cw / 2 - cx); if (dist < bestDist) { bestDist = dist; to = c; } }
+    if (bestDist > geo.cw * 1.1 || e.clientY < r.top || !move(d.col, d.i, to)) { render(); if (to !== d.col && bestDist <= geo.cw * 1.1) haptic("error"); }
+  };
+  board.addEventListener("pointerup", endDrag);
+  board.addEventListener("pointercancel", () => { if (drag) { drag.cards.forEach((c) => els[c.id].classList.remove("drag")); drag = null; render(); } });
+  board.addEventListener("click", (e) => { if (e.target.closest('[data-a="deal"]') && !G.won) deal(); });
+
+  // ---------- toolbar, menu, settings ----------
+  document.querySelector(".bar").addEventListener("click", (e) => {
+    const a = e.target.closest("[data-a]")?.dataset.a;
+    if (a === "undo") doUndo();
+    if (a === "hint") hint();
+    if (a === "menu") menu();
+  });
+  addEventListener("keydown", (e) => {
+    if (document.querySelector(".scrim")) { if (e.key === "Escape") document.querySelector(".scrim").remove(); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); doUndo(); }
+    else if (e.key === "h" || e.key === "H") hint();
+    else if (e.key === "d" || e.key === "D" || e.key === " ") deal();
+    else if (e.key === "n" || e.key === "N") askNew(prefs.suits, false);
+  });
+  function askNew(suits, daily) {
+    const go = () => { if (G.started && !G.won) { stats[G.suits].streak = 0; saveStats(); } stopTimer(); prefs.suits = suits; savePrefs(); newGame(suits, daily); };
+    if (!G.started || G.won) return go();
+    sheet(`<h3>${t("newGame")}</h3><p style="color:var(--text2);margin:0">${t("sure")}</p><div class="btns"><button class="btn flat" data-x="no">${t("no")}</button><button class="btn" data-x="yes">${t("yes")}</button></div>`,
+      (x) => { if (x === "yes") go(); });
+  }
+  async function menu() {
+    const lv = stats[prefs.suits] || {};
+    const sw = (kind, list) => list.map((v) => kind === "table" ? `<div class="sw table ${prefs.table === v ? "on" : ""}" data-set="table:${v}" style="background:${TABLES[v]}"></div>`
+      : `<div class="sw ${prefs[kind] === v ? "on" : ""} ${kind === "back" ? "b-" + v : "f-" + v}" data-set="${kind}:${v}"><div class="card ${kind === "back" ? "down" : ""}">${faceHtml({ rank: kind === "back" ? 1 : 12, suit: 1 })}</div></div>`).join("");
+    let pick = prefs.suits, top = [];
+    try { top = (await YanOS.scores.top(`s${prefs.suits}`)).top || []; } catch (e) {}
+    sheet(`<h3>${t("menu")}</h3>
+      <div class="seg">${[1, 2, 4].map((n) => `<button class="${prefs.suits === n ? "on" : ""}" data-lv="${n}">${t("s" + n)}</button>`).join("")}</div>
+      <div class="btns"><button class="btn" data-x="new">${t("newGame")}</button><button class="btn flat" data-x="daily">${t("daily")}</button></div>
+      <h4>${t("faces")}</h4><div class="swatches">${sw("face", FACES)}</div>
+      <h4>${t("backs")}</h4><div class="swatches">${sw("back", BACKS)}</div>
+      <h4>${t("table")}</h4><div class="swatches">${sw("table", Object.keys(TABLES))}</div>
+      <h4>${t("stats")} · ${t("s" + prefs.suits)}</h4>
+      <div class="row">${t("played")}<span>${lv.played || 0}</span></div><div class="row">${t("won")}<span>${lv.won || 0}${lv.played ? ` · ${Math.round(100 * (lv.won || 0) / lv.played)}%` : ""}</span></div>
+      <div class="row">${t("best")}<span>${lv.best || "—"}</span></div><div class="row">${t("streak")}<span>${lv.streak || 0}</span></div><div class="row">${t("fastest")}<span>${lv.fastest ? fmt(lv.fastest) : "—"}</span></div>
+      <h4>${t("top")}</h4>${top.length ? top.slice(0, 10).map((p, n) => `<div class="row">${n + 1}. ${esc(p.name || "")}<span>${p.score}</span></div>`).join("") : `<div class="row" style="color:var(--text3)">${t("noTop")}</div>`}`,
+    (x, el) => {
+      if (x === "new") { askNew(pick, false); return; }
+      if (x === "daily") { if (stats.daily?.[`${today()}:${pick}`]) { toast(t("dailyDone")); return false; } askNew(pick, true); return; }
+      return false;
+    }, (box) => {
+      box.addEventListener("click", (e) => {
+        const lvb = e.target.closest("[data-lv]");
+        if (lvb) { pick = Number(lvb.dataset.lv); box.querySelectorAll("[data-lv]").forEach((b) => b.classList.toggle("on", b === lvb)); return; }
+        const s = e.target.closest("[data-set]");
+        if (s) { const [k, v] = s.dataset.set.split(":"); prefs[k] = v; savePrefs(); box.querySelectorAll(`[data-set^="${k}:"]`).forEach((b) => b.classList.toggle("on", b === s)); buildCards(); }
+      });
+    });
+  }
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  function sheet(html, onAction, onOpen) {
+    const s = document.createElement("div"); s.className = "scrim";
+    s.innerHTML = `<div class="sheet">${html}</div>`;
+    document.body.appendChild(s);
+    s.addEventListener("click", (e) => {
+      if (e.target === s) return s.remove();
+      const b = e.target.closest("[data-x]"); if (!b) return;
+      const keep = onAction && onAction(b.dataset.x, b) === false;
+      if (!keep) s.remove();
+    });
+    onOpen && onOpen(s.querySelector(".sheet"));
+  }
+  function toast(msg) { document.querySelectorAll(".toast").forEach((x) => x.remove()); const d = document.createElement("div"); d.className = "toast"; d.textContent = msg; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+  const haptic = (k) => { try { YanOS.haptic(k); } catch (e) {} };
+
+  // ---------- saving ----------
+  const save = () => { try { YanOS.storage.set("spider.game", { ...G, undo: undo.slice(-60) }); } catch (e) {} };
+  const savePrefs = () => { try { YanOS.storage.set("spider.prefs", prefs); } catch (e) {} };
+  const saveStats = () => { try { YanOS.storage.set("spider.stats", stats); } catch (e) {} };
+
+  let rt = null;
+  addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (G) buildCards(); }, 120); });
+
+  (async () => {
+    let info = { user: { lang: "en" }, theme: "light" };
+    try { info = await YanOS.ready(); } catch (e) {}
+    L = TX[info.user?.lang] || TX.en;
+    document.documentElement.lang = info.user?.lang || "en";
+    document.documentElement.classList.toggle("dark", info.theme === "dark");
+    document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = t(e.dataset.t); });
+    try {
+      const [p, s, g] = await Promise.all([YanOS.storage.get("spider.prefs"), YanOS.storage.get("spider.stats"), YanOS.storage.get("spider.game")]);
+      if (p && typeof p === "object") prefs = { ...prefs, ...p };
+      if (s && typeof s === "object") stats = s;
+      if (g && g.cols && !g.won) { G = g; undo = Array.isArray(g.undo) ? g.undo : []; delete G.undo; buildCards(); if (G.started) start(); return; }
+    } catch (e) {}
+    newGame(prefs.suits);
+  })();
+})();
+</script>
+</body>
+</html>

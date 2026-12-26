@@ -1,0 +1,27 @@
+[Unit]
+Description=YanOS Plex library: the owner's Drive "Plex" folder (Telegram) as a folder for Plex
+After=yanos-core.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=notify
+User=yanos-plex
+Group=yanos-plex
+# read-only; a 5 GB cache that forgets what was not watched for two weeks; reads ahead while playing
+ExecStart=/usr/bin/rclone mount yanos: /srv/yanos-plex --config /etc/yanos/plex/rclone.conf \
+  --read-only --allow-other --umask 022 \
+  --cache-dir /var/cache/yanos-plex --vfs-cache-mode full --vfs-cache-max-size 5G --vfs-cache-max-age 336h \
+  --vfs-read-chunk-size 16M --vfs-read-chunk-size-limit 64M --vfs-read-ahead 64M --buffer-size 8M \
+  --dir-cache-time 1m --poll-interval 0 --attr-timeout 10m --log-level NOTICE
+ExecStop=/bin/fusermount3 -uz /srv/yanos-plex
+Restart=on-failure
+RestartSec=10
+# the SD card is shared with YanOS and the friend's game: slow, gentle writes (a 720p film needs < 1 MB/s)
+Nice=10
+IOWeight=20
+IOWriteBandwidthMax=/dev/mmcblk0 4M
+CPUQuota=40%
+MemoryMax=300M
+
+[Install]
+WantedBy=multi-user.target

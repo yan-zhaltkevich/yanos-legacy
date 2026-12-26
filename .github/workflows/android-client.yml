@@ -1,0 +1,64 @@
+# The native Android client (clients/android): built on GitHub, never on the Pi.
+# Pull requests: a debug build, to catch compile errors.
+# main: a signed release build, uploaded to the update server; the owner gets a Telegram message.
+# Secrets (set by the owner): YANOS_CLIENT_KEYSTORE_B64, YANOS_CLIENT_STORE_PASSWORD, YANOS_CLIENT_KEY_ALIAS,
+# YANOS_CLIENT_KEY_PASSWORD, YANOS_RELEASE_TOKEN. Without them the release step is skipped with a warning.
+name: android-client
+
+on:
+  push:
+    branches: [main]
+    paths: ["clients/android/**", ".github/workflows/android-client.yml"]
+  pull_request:
+    paths: ["clients/android/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: android-client-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Debug build (compile check)
+        if: github.event_name == 'pull_request'
+        working-directory: clients/android
+        run: ./gradlew --no-daemon :app:assembleDebug
+
+      - name: Version must be raised
+        if: github.event_name != 'pull_request'
+        run: |
+          code=$(sed -nE 's/^[[:space:]]*versionCode = ([0-9]+).*/\1/p' clients/android/app/build.gradle.kts | head -1)
+          live=$(curl -fsS https://yanos.example.com/android/client/latest.json | python3 -c 'import sys,json;print(json.load(sys.stdin)["versionCode"])' || echo 0)
+          echo "versionCode in the repo: $code, on the server: $live"
+          if [ "$code" -le "$live" ]; then
+            echo "::warning::versionCode was not raised ($code <= $live): nothing is published. See AGENTS.md §3."
+            echo "SKIP=1" >> "$GITHUB_ENV"
+          fi
+
+      - name: Release build and upload
+        if: github.event_name != 'pull_request' && env.SKIP != '1'
+        env:
+          KEYSTORE_B64: ${{ secrets.YANOS_CLIENT_KEYSTORE_B64 }}
+          STORE_PASSWORD: ${{ secrets.YANOS_CLIENT_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.YANOS_CLIENT_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.YANOS_CLIENT_KEY_PASSWORD }}
+          YANOS_RELEASE_TOKEN: ${{ secrets.YANOS_RELEASE_TOKEN }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$YANOS_RELEASE_TOKEN" ]; then
+            echo "::warning::signing or upload secrets are missing: the release is skipped"
+            exit 0
+          fi
+          mkdir -p "$RUNNER_TEMP/keys"
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/keys/yanos-client.jks"
+          printf 'storeFile=yanos-client.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > "$RUNNER_TEMP/keys/yanos-client.properties"
+          YANOS_SIGNING="$RUNNER_TEMP/keys/yanos-client.properties" tools/android/publish-client.sh

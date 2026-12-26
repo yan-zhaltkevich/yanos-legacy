@@ -1,0 +1,14 @@
+[Unit]
+Description=YanOS backup to Telegram (databases + configs, no secrets)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/yanos-backup run
+TimeoutStartSec=30min
+Nice=15
+IOSchedulingClass=idle
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes

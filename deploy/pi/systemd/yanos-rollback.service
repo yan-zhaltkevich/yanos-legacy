@@ -1,0 +1,9 @@
+[Unit]
+Description=YanOS rollback to the previous good release (started from the admin or the bot)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/yanos-update rollback
+TimeoutStartSec=10min
+ProtectHome=yes
+PrivateTmp=yes

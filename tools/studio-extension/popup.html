@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>YanOS Studio</title>
+<style>
+  :root { color-scheme: light dark; --acc: #ff6a13; --bg: #fff; --fg: #1b1b1f; --sub: #6b6b75; --card: #f3f3f6; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #17171a; --fg: #ececf1; --sub: #9a9aa5; --card: #222227; } }
+  body { margin: 0; width: 320px; font: 14px/1.4 system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+  header { display: flex; align-items: center; gap: 10px; padding: 14px 16px 6px; } header img { width: 28px; height: 28px; border-radius: 8px; }
+  h1 { font-size: 16px; margin: 0; } .sub { color: var(--sub); font-size: 12px; }
+  .card { background: var(--card); border-radius: 14px; margin: 8px 12px; padding: 12px; }
+  select, button { font: inherit; width: 100%; box-sizing: border-box; border-radius: 10px; padding: 8px 10px; border: 0; }
+  select { background: var(--bg); color: var(--fg); margin-top: 6px; }
+  button { background: var(--acc); color: #fff; font-weight: 600; cursor: pointer; margin-top: 8px; } button.flat { background: transparent; color: var(--acc); }
+  ul { list-style: none; margin: 6px 0 0; padding: 0; max-height: 160px; overflow: auto; } li { font-size: 12px; padding: 3px 0; color: var(--sub); }
+  a { color: var(--acc); }
+</style></head>
+<body>
+  <header><img src="icon128.png" alt=""><div><h1>YanOS Studio</h1><div class="sub" id="who">…</div></div></header>
+  <div class="card" id="nopair" hidden>Откройте <a id="studio" target="_blank">Студию в YanOS</a> → «Подключения» → «Подключить расширение».</div>
+  <div id="paired" hidden>
+    <div class="card"><b>Проект для «→ YanOS»</b><div class="sub">Куда идут картинки, отправленные вручную с Gemini / ChatGPT</div><select id="project"></select></div>
+    <div class="card"><b>Задания агента</b><div class="sub" id="state"></div><button id="pause"></button></div>
+    <div class="card"><b>Что было</b><ul id="events"></ul></div>
+    <button class="flat" id="unpair">Отключить от YanOS</button>
+  </div>
+  <script src="popup.js"></script>
+</body></html>

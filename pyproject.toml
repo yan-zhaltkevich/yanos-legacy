@@ -1,0 +1,4 @@
+[tool.pytest.ini_options]
+pythonpath = ["core"]
+testpaths = ["core/tests", "deploy/tests", "projects"]
+addopts = "-q"

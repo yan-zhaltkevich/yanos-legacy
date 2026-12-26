@@ -1,0 +1,13 @@
+{
+  "id": "minesweeper",
+  "title": { "en": "Minesweeper", "pl": "Saper", "ru": "Сапёр", "uk": "Сапер" },
+  "icon": "💣",
+  "category": "apps",
+  "description": {
+    "en": "The classic game with three levels and best times",
+    "pl": "Klasyczna gra z trzema poziomami i najlepszymi czasami",
+    "ru": "Классика с тремя уровнями и таблицей лучших времён",
+    "uk": "Класика з трьома рівнями та таблицею найкращого часу"
+  },
+  "version": "1.0"
+}

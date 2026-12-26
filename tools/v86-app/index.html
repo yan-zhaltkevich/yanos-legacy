@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PC · YanOS</title>
+<style>
+  :root { --bg: #0b0d10; --surface: #15181d; --surface-2: #1d2128; --line: #2a2f37; --text: #e8eaed; --text-2: #9aa0a6; --accent: #4f8cff; }
+  @media (prefers-color-scheme: light) { :root { --bg: #f4f5f7; --surface: #fff; --surface-2: #eef0f3; --line: #dde1e6; --text: #15181d; --text-2: #5f6670; } }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .pick { max-width: 720px; margin: 0 auto; padding: 24px 16px 40px; }
+  .pick h1 { font-size: 22px; margin: 4px 0 4px; } .pick p.sub { color: var(--text-2); margin: 0 0 18px; }
+  .os { display: grid; grid-template-columns: 56px 1fr auto; gap: 14px; align-items: center; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 16px; padding: 14px; margin-bottom: 10px; cursor: pointer; transition: transform .12s ease, border-color .12s ease; }
+  .os:hover { border-color: var(--accent); } .os:active { transform: scale(.99); }
+  .os .ic { width: 56px; height: 56px; border-radius: 14px; display: grid; place-items: center; font-size: 28px; background: var(--surface-2); }
+  .os b { display: block; font-size: 16px; } .os small { color: var(--text-2); }
+  .os .go { background: var(--accent); color: #fff; border: 0; border-radius: 10px; height: 36px; padding: 0 14px; font: inherit; font-weight: 600; cursor: pointer; }
+  .foot { color: var(--text-2); font-size: 12.5px; margin-top: 18px; } .foot a { color: var(--accent); }
+  #run { display: none; position: fixed; inset: 0; background: #000; flex-direction: column; }
+  #run.on { display: flex; }
+  .tb { display: flex; gap: 6px; padding: 6px 8px; background: #111317; align-items: center; flex-wrap: wrap; }
+  .tb button { border: 0; border-radius: 9px; background: #23272e; color: #e8eaed; height: 32px; padding: 0 11px; font: inherit; font-size: 13.5px; cursor: pointer; }
+  .tb .sp { flex: 1; } .tb .st { color: #9aa0a6; font-size: 12.5px; }
+  #screen { flex: 1; display: grid; place-items: center; overflow: hidden; touch-action: none; }
+  #screen > div { white-space: pre; font: 14px monospace; line-height: 14px; color: #ccc; width: max-content; position: absolute; left: 50%; top: 50%; transform-origin: center; transform: translate(-50%, -50%); }
+  #screen { position: relative; }
+  #screen canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; object-fit: contain; image-rendering: pixelated; }
+  #screen canvas:not([width]), #screen canvas[width="0"] { display: none; }
+  #kb { position: absolute; opacity: 0; left: -1000px; width: 10px; height: 10px; }
+</style></head>
+<body>
+<div class="pick" id="pick">
+  <h1 data-t="title"></h1>
+  <p class="sub" data-t="sub"></p>
+  <div id="list"></div>
+  <div class="foot" data-t-html="foot"></div>
+</div>
+<div id="run">
+  <div class="tb">
+    <button id="back" data-t="back"></button>
+    <button id="cad">Ctrl+Alt+Del</button>
+    <button id="kbBtn">⌨</button>
+    <button id="fs">⛶</button>
+    <span class="sp"></span><span class="st" id="st"></span>
+  </div>
+  <div id="screen"><div></div><canvas></canvas></div>
+  <input id="kb" autocomplete="off" autocapitalize="off" spellcheck="false">
+</div>
+<script src="libv86.js"></script>
+<script>
+"use strict";
+const L = { en: 0, pl: 1, ru: 2, uk: 3 };
+const cookieLang = (document.cookie.match(/(?:^|; )yanos_lang=([a-z]{2})/) || [])[1];    // set by YanOS for its apps
+const lang = L[(new URLSearchParams(location.search).get("lang") || cookieLang || navigator.language || "en").slice(0, 2)] ?? 0;
+document.documentElement.lang = Object.keys(L)[lang];
+const S = {
+  title: ["A computer inside YanOS", "Komputer w YanOS", "Компьютер внутри YanOS", "Комп'ютер усередині YanOS"],
+  sub: ["A real x86 PC emulated in your browser. Nothing runs on the server; nothing leaves this device.",
+        "Prawdziwy PC x86 emulowany w przeglądarce. Nic nie działa na serwerze, nic nie opuszcza urządzenia.",
+        "Настоящий ПК x86, эмулируется прямо в браузере. На сервере ничего не работает, ничего не уходит с устройства.",
+        "Справжній ПК x86, емулюється просто в браузері. На сервері нічого не працює, нічого не залишає пристрій."],
+  start: ["Start", "Uruchom", "Запустить", "Запустити"], back: ["← Systems", "← Systemy", "← Системы", "← Системи"],
+  loading: ["Loading…", "Ładowanie…", "Загрузка…", "Завантаження…"], running: ["Running", "Działa", "Работает", "Працює"],
+  foot: ['Emulator: <a href="https://github.com/copy/v86" target="_blank" rel="noopener">v86</a> by Fabian Hemmer and contributors (BSD-2). BIOS: SeaBIOS, VGABIOS (LGPL). Systems: KolibriOS (GPL-2), FreeDOS (GPL), Buildroot Linux (GPL). Licences and sources: <a href="NOTICE.txt" target="_blank">NOTICE.txt</a>.',
+         'Emulator: <a href="https://github.com/copy/v86" target="_blank" rel="noopener">v86</a> — Fabian Hemmer i współtwórcy (BSD-2). BIOS: SeaBIOS, VGABIOS (LGPL). Systemy: KolibriOS (GPL-2), FreeDOS (GPL), Buildroot Linux (GPL). Licencje i źródła: <a href="NOTICE.txt" target="_blank">NOTICE.txt</a>.',
+         'Эмулятор: <a href="https://github.com/copy/v86" target="_blank" rel="noopener">v86</a>, Fabian Hemmer и соавторы (BSD-2). BIOS: SeaBIOS, VGABIOS (LGPL). Системы: KolibriOS (GPL-2), FreeDOS (GPL), Buildroot Linux (GPL). Лицензии и исходники: <a href="NOTICE.txt" target="_blank">NOTICE.txt</a>.',
+         'Емулятор: <a href="https://github.com/copy/v86" target="_blank" rel="noopener">v86</a>, Fabian Hemmer і співавтори (BSD-2). BIOS: SeaBIOS, VGABIOS (LGPL). Системи: KolibriOS (GPL-2), FreeDOS (GPL), Buildroot Linux (GPL). Ліцензії та сирці: <a href="NOTICE.txt" target="_blank">NOTICE.txt</a>.'],
+};
+const t = (k) => S[k][lang];
+const OS = [
+  { id: "kolibri", icon: "🪟", name: "KolibriOS", mem: 128, disk: { fda: "os/kolibri.img" },
+    about: ["A whole desktop OS on one floppy, written in assembler: windows, games, a text editor, a file manager.",
+            "Cały system z pulpitem na jednej dyskietce, napisany w asemblerze: okna, gry, edytor, menedżer plików.",
+            "Целая ОС с рабочим столом на одной дискете, написана на ассемблере: окна, игры, редактор, файловый менеджер.",
+            "Ціла ОС з робочим столом на одній дискеті, написана асемблером: вікна, ігри, редактор, файловий менеджер."] },
+  { id: "freedos", icon: "💾", name: "FreeDOS", mem: 32, disk: { fda: "os/freedos722.img" },
+    about: ["A free DOS: the command line of the 90s. Games inside: type TETRIS, SNAKE or INVADERS.",
+            "Darmowy DOS: wiersz poleceń lat 90. W środku gry: wpisz TETRIS, SNAKE lub INVADERS.",
+            "Свободный DOS: командная строка 90-х. Внутри игры: набери TETRIS, SNAKE или INVADERS.",
+            "Вільний DOS: командний рядок 90-х. Усередині ігри: набери TETRIS, SNAKE або INVADERS."] },
+  { id: "linux", icon: "🐧", name: "Linux", mem: 64, disk: { cdrom: "os/linux4.iso" },
+    about: ["A tiny Linux (Buildroot, BusyBox): a real shell, ls, vi, top.", "Malutki Linux (Buildroot, BusyBox): prawdziwa powłoka, ls, vi, top.",
+            "Крошечный Linux (Buildroot, BusyBox): настоящая консоль, ls, vi, top.", "Крихітний Linux (Buildroot, BusyBox): справжня консоль, ls, vi, top."] },
+];
+document.querySelectorAll("[data-t]").forEach((e) => (e.textContent = t(e.dataset.t)));
+document.querySelectorAll("[data-t-html]").forEach((e) => (e.innerHTML = t(e.dataset.tHtml)));
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+document.getElementById("list").innerHTML = OS.map((o) => `<div class="os" data-id="${o.id}"><div class="ic">${o.icon}</div>
+  <div><b>${esc(o.name)}</b><small>${esc(o.about[lang])}</small></div><button class="go">${esc(t("start"))}</button></div>`).join("");
+
+let emu = null;
+const st = document.getElementById("st");
+function start(o) {
+  document.getElementById("pick").style.display = "none";
+  document.getElementById("run").classList.add("on");
+  st.textContent = t("loading");
+  emu = new V86({
+    wasm_path: "v86.wasm", memory_size: o.mem * 1024 * 1024, vga_memory_size: 8 * 1024 * 1024,
+    screen_container: document.getElementById("screen"),
+    bios: { url: "bios/seabios.bin" }, vga_bios: { url: "bios/vgabios.bin" },
+    ...Object.fromEntries(Object.entries(o.disk).map(([k, url]) => [k, { url }])),
+    autostart: true, disable_speaker: true,
+  });
+  emu.add_listener("emulator-ready", () => (st.textContent = `${o.name} · ${t("running")}`));
+}
+// text mode (80×25 and more): the text block is scaled to fit the window, like the picture in graphics mode
+setInterval(() => {
+  const box = document.getElementById("screen"), txt = box.firstElementChild;
+  if (!emu || !txt || !txt.offsetWidth) return;
+  const k = Math.min(box.clientWidth / txt.scrollWidth, box.clientHeight / txt.scrollHeight, 2.5);
+  txt.style.transform = `translate(-50%, -50%) scale(${k.toFixed(3)})`;
+}, 400);
+function stop() {
+  if (emu) { try { emu.destroy(); } catch (e) { /* already gone */ } emu = null; }
+  location.reload();                                   // a clean page: the screen and the memory are given back
+}
+document.getElementById("list").addEventListener("click", (e) => {
+  const c = e.target.closest("[data-id]");
+  if (c) start(OS.find((o) => o.id === c.dataset.id));
+});
+document.getElementById("back").onclick = stop;
+document.getElementById("cad").onclick = () => emu && emu.keyboard_send_scancodes([0x1D, 0x38, 0x53, 0x9D, 0xB8, 0xD3]);
+document.getElementById("fs").onclick = () => {
+  const d = document.getElementById("run");
+  if (document.fullscreenElement) document.exitFullscreen(); else (d.requestFullscreen || d.webkitRequestFullscreen || (() => {})).call(d);
+};
+// phones: a hidden field brings the on-screen keyboard; what is typed goes to the emulated PC
+const kb = document.getElementById("kb");
+document.getElementById("kbBtn").onclick = () => { kb.value = ""; kb.focus(); };
+kb.addEventListener("input", () => { if (emu && kb.value) emu.keyboard_send_text(kb.value); kb.value = ""; });
+kb.addEventListener("keydown", (e) => {
+  if (!emu) return;
+  const code = { Enter: 0x1C, Backspace: 0x0E, Escape: 0x01, Tab: 0x0F, ArrowUp: 0x48, ArrowDown: 0x50, ArrowLeft: 0x4B, ArrowRight: 0x4D }[e.key];
+  if (code) { e.preventDefault(); emu.keyboard_send_scancodes([code, code | 0x80]); }
+});
+</script>
+</body></html>

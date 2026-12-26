@@ -1,0 +1,42 @@
+[Unit]
+Description=YanOS core (router, admin, bot, metrics)
+After=network-online.target yanos-ctl.socket
+Wants=network-online.target yanos-ctl.socket
+
+[Service]
+Type=simple
+User=yanos
+Group=yanos
+Environment=YANOS_CONFIG=/etc/yanos/core.toml
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=/etc/yanos/secrets/core.env
+WorkingDirectory=/opt/yanos/current/core
+ExecStart=/opt/yanos/current/.venvs/core/bin/python -m yanos_core
+Restart=always
+RestartSec=3
+
+# Sandbox
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/yanos/core
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

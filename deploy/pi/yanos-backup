@@ -1,0 +1,255 @@
+#!/usr/bin/env python3
+"""YanOS backup to Telegram. Installed to /usr/local/sbin/yanos-backup (root; never run from the repo).
+
+  yanos-backup run                 snapshot -> tar.zst -> parts of <=19 MB -> owner's chat with the bot,
+                                   pinned index message (file ids), local copy of the last 3 in /var/backups/yanos
+  yanos-backup restore [ARCHIVE]   restore from a local archive, or (without ARCHIVE) download the newest backup
+                                   using the pinned index message — needs only BOT_TOKEN and owner_id
+
+What is saved: SQLite snapshots (core + every project's *.db / *.sqlite), other project data files, configs
+(core.toml, ports, projects, releases). What is NOT saved: secrets (/etc/yanos/secrets, deploy key, tunnel
+credentials) — they are re-entered on restore (see RESTORE.md). Files in Drive/Music already live in Telegram.
+"""
+from __future__ import annotations
+
+import hashlib
+import io
+import json
+import os
+import shutil
+import sqlite3
+import subprocess
+import sys
+import tarfile
+import tempfile
+import time
+import tomllib
+import urllib.parse
+import urllib.request
+import uuid
+from pathlib import Path
+
+ETC = Path("/etc/yanos")
+CORE_DB = Path("/var/lib/yanos/core/core.db")
+PROJECT_DATA = Path("/var/lib/private/yanos")
+LOCAL = Path("/var/backups/yanos")
+PART = 19 * 1024 * 1024          # Bot API downloads are limited to 20 MB
+KEEP_LOCAL = 3
+CONFIGS = ["core.toml", "ports.json", "projects.json", "releases.json"]
+TAG = "#yanos_backup"
+
+
+def log(msg: str) -> None:
+    print(msg, flush=True)
+
+
+def conf() -> dict:
+    return tomllib.loads((ETC / "core.toml").read_text(encoding="utf-8"))
+
+
+def token() -> str:
+    for line in (ETC / "secrets/core.env").read_text().splitlines():
+        if line.startswith("BOT_TOKEN="):
+            return line.split("=", 1)[1].strip().strip("'\"")
+    raise SystemExit("BOT_TOKEN is not set")
+
+
+def api(method: str, fields: dict | None = None, file: tuple[str, bytes] | None = None, timeout: int = 120) -> dict:
+    """Bot API call; the token only ever appears in the URL (never argv, never logs)."""
+    url = f"https://api.telegram.org/bot{token()}/{method}"
+    if file:
+        boundary = uuid.uuid4().hex
+        body = io.BytesIO()
+        for k, v in (fields or {}).items():
+            body.write(f'--{boundary}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode())
+        body.write(f'--{boundary}\r\nContent-Disposition: form-data; name="document"; filename="{file[0]}"\r\n'
+                   f"Content-Type: application/octet-stream\r\n\r\n".encode() + file[1] + b"\r\n")
+        body.write(f"--{boundary}--\r\n".encode())
+        req = urllib.request.Request(url, data=body.getvalue(), headers={"content-type": f"multipart/form-data; boundary={boundary}"})
+    else:
+        req = urllib.request.Request(url, data=urllib.parse.urlencode(fields or {}).encode())
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            data = json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        data = json.loads(e.read() or b"{}")
+    if not data.get("ok"):
+        raise RuntimeError(f"{method}: {data.get('description')}")
+    return data["result"]
+
+
+def target_chat() -> int:
+    """The storage channel if the owner connected one (kv 'storage_chat' in the core DB), else the owner's chat."""
+    try:
+        con = sqlite3.connect(f"file:{CORE_DB}?mode=ro", uri=True)
+        row = con.execute("SELECT value FROM kv WHERE key='storage_chat'").fetchone()
+        con.close()
+        if row and row[0]:
+            return int(row[0])
+    except sqlite3.Error:
+        pass
+    return conf()["owner_id"]
+
+
+def sqlite_copy(src: Path, dst: Path) -> None:
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    s = sqlite3.connect(f"file:{src}?mode=ro", uri=True)
+    d = sqlite3.connect(dst)
+    with d:
+        s.backup(d)
+    s.close()
+    d.close()
+
+
+def snapshot(work: Path) -> dict:
+    files = []
+    if CORE_DB.exists():
+        sqlite_copy(CORE_DB, work / "core/core.db")
+        files.append("core/core.db")
+    for name in CONFIGS:
+        if (ETC / name).exists():
+            (work / "etc").mkdir(exist_ok=True)
+            shutil.copy2(ETC / name, work / "etc" / name)
+            files.append(f"etc/{name}")
+    if PROJECT_DATA.is_dir():
+        for proj in sorted(p for p in PROJECT_DATA.iterdir() if p.is_dir()):
+            for f in proj.rglob("*"):
+                if not f.is_file() or f.name.endswith(("-wal", "-shm", "-journal")):
+                    continue
+                rel = Path("projects") / proj.name / f.relative_to(proj)
+                if f.suffix in (".db", ".sqlite", ".sqlite3"):
+                    sqlite_copy(f, work / rel)
+                else:
+                    (work / rel).parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(f, work / rel)
+                files.append(str(rel))
+    release = ""
+    try:
+        release = json.loads((ETC / "releases.json").read_text()).get("current", "")
+    except (OSError, ValueError):
+        pass
+    manifest = {"v": 1, "created": int(time.time()), "host": os.uname().nodename, "release": release, "files": files}
+    (work / "manifest.json").write_text(json.dumps(manifest, indent=1))
+    return manifest
+
+
+def make_archive(work: Path, out: Path) -> None:
+    tar = subprocess.run(["tar", "-C", str(work), "-cf", "-", "."], capture_output=True, check=True)
+    subprocess.run(["zstd", "-q", "-19", "-T0", "-o", str(out)], input=tar.stdout, check=True)
+
+
+def cmd_run() -> int:
+    owner = target_chat()
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    LOCAL.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp) / "snap"
+        work.mkdir()
+        manifest = snapshot(work)
+        archive = LOCAL / f"yanos-{stamp}.tar.zst"
+        make_archive(work, archive)
+    os.chmod(archive, 0o600)
+    data = archive.read_bytes()
+    digest = hashlib.sha256(data).hexdigest()
+    parts = [data[i:i + PART] for i in range(0, len(data), PART)] or [b""]
+    ids = []
+    for n, chunk in enumerate(parts, 1):
+        name = f"yanos-{stamp}.tar.zst" + (f".part{n:02d}" if len(parts) > 1 else "")
+        msg = api("sendDocument", {"chat_id": owner, "disable_notification": "true",
+                                   "caption": f"YanOS backup {stamp} · {n}/{len(parts)}"}, (name, chunk), timeout=300)
+        ids.append(msg["document"]["file_id"])
+    index = {"v": 1, "stamp": stamp, "sha256": digest, "size": len(data), "release": manifest["release"], "parts": ids}
+    text = (f"🗄 YanOS backup {stamp} · {len(data) // 1024} KB · {len(manifest['files'])} files\n{TAG}\n"
+            f"{json.dumps(index, separators=(',', ':'))}")
+    msg = api("sendMessage", {"chat_id": owner, "text": text, "disable_notification": "true"})
+    last = LOCAL / "last_pin"
+    try:
+        if last.exists():
+            api("unpinChatMessage", {"chat_id": owner, "message_id": last.read_text().strip()})
+    except RuntimeError:
+        pass
+    try:
+        api("pinChatMessage", {"chat_id": owner, "message_id": msg["message_id"], "disable_notification": "true"})
+        last.write_text(str(msg["message_id"]))
+    except RuntimeError as e:
+        log(f"pin failed: {e}")
+    for old in sorted(LOCAL.glob("yanos-*.tar.zst"))[:-KEEP_LOCAL]:
+        old.unlink()
+    log(f"backup {stamp}: {len(data)} bytes in {len(parts)} part(s), sha256 {digest[:12]}")
+    return 0
+
+
+def download_latest(dest: Path) -> Path:
+    text = ""
+    for chat_id in dict.fromkeys([target_chat(), conf()["owner_id"]]):
+        try:
+            text = (api("getChat", {"chat_id": chat_id}).get("pinned_message") or {}).get("text", "")
+        except RuntimeError:
+            continue
+        if TAG in text:
+            break
+    if TAG not in text:
+        raise SystemExit("no pinned YanOS backup index in the storage channel or the owner's chat")
+    index = json.loads(text[text.index("{"): text.rindex("}") + 1])
+    blob = bytearray()
+    for fid in index["parts"]:
+        path = api("getFile", {"file_id": fid})["file_path"]
+        with urllib.request.urlopen(f"https://api.telegram.org/file/bot{token()}/{path}", timeout=300) as r:
+            blob += r.read()
+    if hashlib.sha256(blob).hexdigest() != index["sha256"]:
+        raise SystemExit("checksum mismatch — backup parts are damaged")
+    out = dest / f"yanos-{index['stamp']}.tar.zst"
+    out.write_bytes(bytes(blob))
+    log(f"downloaded backup {index['stamp']} ({len(blob)} bytes, release {index.get('release') or '?'})")
+    return out
+
+
+def cmd_restore(archive: Path | None) -> int:
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        archive = archive or download_latest(tmp)
+        raw = subprocess.run(["zstd", "-q", "-d", "-c", str(archive)], capture_output=True, check=True).stdout
+        work = tmp / "snap"
+        work.mkdir()
+        with tarfile.open(fileobj=io.BytesIO(raw)) as tar:
+            tar.extractall(work, filter="data")
+        manifest = json.loads((work / "manifest.json").read_text())
+        log(f"restoring backup from {time.ctime(manifest['created'])} (release {manifest.get('release') or '?'})")
+        subprocess.run(["systemctl", "stop", "yanos-core.service"], check=False)
+        if (work / "core/core.db").exists():
+            CORE_DB.parent.mkdir(parents=True, exist_ok=True)
+            for suffix in ("-wal", "-shm"):
+                Path(str(CORE_DB) + suffix).unlink(missing_ok=True)
+            shutil.copy2(work / "core/core.db", CORE_DB)
+            shutil.chown(CORE_DB, "yanos", "yanos")
+            os.chmod(CORE_DB, 0o600)
+        for name in CONFIGS:
+            src = work / "etc" / name
+            if src.exists() and name != "core.toml":  # core.toml of the new server (admin host, owner) is kept
+                shutil.copy2(src, ETC / name)
+        if (work / "projects").is_dir():
+            for proj in (work / "projects").iterdir():
+                target = PROJECT_DATA / proj.name
+                target.mkdir(parents=True, exist_ok=True)
+                shutil.copytree(proj, target, dirs_exist_ok=True)
+                log(f"  project data: {proj.name}")
+        subprocess.run(["systemctl", "start", "yanos-core.service"], check=False)
+    log("restore done — project data ownership is fixed by systemd on the next start of each project")
+    return 0
+
+
+def main() -> int:
+    if os.geteuid() != 0:
+        print("run as root", file=sys.stderr)
+        return 2
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "run"
+    if cmd == "run":
+        return cmd_run()
+    if cmd == "restore":
+        return cmd_restore(Path(sys.argv[2]) if len(sys.argv) > 2 else None)
+    print(__doc__)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

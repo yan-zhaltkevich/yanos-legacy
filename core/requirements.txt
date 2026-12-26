@@ -1,0 +1,9 @@
+# Runtime dependencies of yanos-core (installed with --only-binary=:all: — wheels only, no build scripts).
+starlette==0.46.2
+uvicorn==0.34.2
+wsproto==1.2.0
+httpx==0.28.1
+websockets==15.0.1
+cryptography==44.0.3
+pypdf==5.1.0
+pillow==11.3.0

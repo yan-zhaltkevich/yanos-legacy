@@ -1,0 +1,14 @@
+[Unit]
+Description=YanOS root helper socket (core -> allow-listed systemctl/journalctl)
+
+[Socket]
+ListenStream=/run/yanos/ctl.sock
+Accept=yes
+SocketUser=root
+SocketGroup=yanos
+SocketMode=0660
+DirectoryMode=0755
+MaxConnections=8
+
+[Install]
+WantedBy=sockets.target

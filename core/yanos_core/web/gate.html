@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Вход</title>
+  <link rel="icon" href="/_yanos/logo.svg?v=__V__">
+  <link rel="apple-touch-icon" href="/_yanos/icon-180.png?v=__V__">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="YanOS">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#f4f4f6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1012" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="/_yanos/tg.css?v=__V__">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="/_yanos/tg.js?v=__V__"></script>
+  <style>
+    .card { background: var(--section); border-radius: 12px; padding: 28px 24px; max-width: 360px; width: 100%; box-shadow: var(--shadow); }
+    .card h1 { font-size: 20px; font-weight: 500; margin: 16px 0 6px; }
+    .card p { color: var(--hint); margin: 0 0 20px; font-size: 15px; }
+    .match { font: 500 32px/1 var(--mono); letter-spacing: 8px; margin: 4px 0 18px; color: var(--text); }
+    .logo { width: 72px; height: 72px; margin: 0 auto; display: block; }
+    #wait { display: none; }
+    .push { margin: 0 0 14px; } .push p { margin: 0 0 10px; font-size: 14px; }
+    .push input { width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--hint); background: transparent; color: var(--text); font-size: 16px; margin-bottom: 10px; }
+    .hint { font-size: 13px !important; margin: 8px 0 0 !important; }
+    .qr { text-align: center; margin: 4px 0 14px; } .qr img { border-radius: 8px; background: #fff; }
+    .btn.flat { background: transparent; color: var(--link, var(--accent)); }
+  </style>
+</head>
+<body>
+  <div class="center" id="root" hidden>
+    <div class="card">
+      <img class="logo" src="/_yanos/logo.svg?v=__V__" alt="YanOS" width="72" height="72">
+      <h1>Вход через Telegram</h1>
+      <div id="start">
+        <p>Доступ только для одобренных пользователей.</p>
+        <button class="btn block" id="login">Войти через Telegram</button>
+        <p style="margin:14px 0 0;font-size:13px"><a href="/install">Как установить YanOS · How to install</a></p>
+      </div>
+      <div id="wait">
+        <p>Подтвердите вход в Telegram.<br>Код на этой странице:</p>
+        <div class="match" id="match"></div>
+        <form id="pushf" class="push" hidden>
+          <p>Нет Telegram на этом устройстве? Отправьте запрос себе на телефон:</p>
+          <input id="who" placeholder="@username или YanOS ID" autocomplete="username" autocapitalize="off" spellcheck="false">
+          <button class="btn block" id="pushb">Отправить на телефон</button>
+          <p class="hint" id="pushmsg"></p>
+        </form>
+        <div class="qr" id="qrbox" hidden><img id="qr" alt="QR" width="168" height="168"><p class="hint">…или наведите камеру телефона — откроется бот</p></div>
+        <a class="btn flat block" id="open" target="_blank" rel="noopener">Открыть Telegram здесь</a>
+      </div>
+    </div>
+  </div>
+  <script src="/_yanos/gate.js?v=__V__"></script>
+</body>
+</html>

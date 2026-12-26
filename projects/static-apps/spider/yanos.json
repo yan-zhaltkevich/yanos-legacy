@@ -1,0 +1,13 @@
+{
+  "id": "yanos-spider",
+  "title": {"en": "Spider Solitaire", "ru": "Пасьянс «Паук»", "pl": "Pasjans Pająk", "uk": "Пасьянс «Павук»"},
+  "icon": "🕷️",
+  "category": "games",
+  "description": {
+    "en": "Spider Solitaire with smooth drag and tap moves on phones and computers, 1 / 2 / 4 suits, a daily game, undo and hints, three card styles, six backs and five tables, statistics and a YanOS leaderboard.",
+    "ru": "Пасьянс «Паук»: плавное перетаскивание и ходы касанием на телефоне и компьютере, 1 / 2 / 4 масти, игра дня, отмена и подсказки, три стиля карт, шесть рубашек и пять столов, статистика и рекорды YanOS.",
+    "pl": "Pasjans Pająk: płynne przeciąganie i ruchy dotknięciem na telefonie i komputerze, 1 / 2 / 4 kolory, gra dnia, cofanie i podpowiedzi, trzy style kart, sześć rewersów i pięć stołów, statystyki i ranking YanOS.",
+    "uk": "Пасьянс «Павук»: плавне перетягування й ходи дотиком на телефоні та комп'ютері, 1 / 2 / 4 масті, гра дня, скасування й підказки, три стилі карт, шість сорочок і п'ять столів, статистика й рекорди YanOS."
+  },
+  "version": "2.0.0"
+}

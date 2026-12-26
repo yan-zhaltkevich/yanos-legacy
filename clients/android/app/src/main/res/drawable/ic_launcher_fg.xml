@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The YanOS wordmark (same strokes as core/yanos_core/wordmark.py), white, centred in the adaptive safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="26.14" android:translateY="44.1" android:scaleX="0.619" android:scaleY="0.619">
+        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="4.4" android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M3 4 L9.5 13.5 L16 4 M9.5 13.5 L9.5 28 M29 22 A6 6 0 1 1 17 22 A6 6 0 1 1 29 22 M29 16 L29 28 M35 28 L35 16 M35 21 A5 5 0 0 1 45 21 L45 28 M68 16 A9 12 0 1 1 50 16 A9 12 0 1 1 68 16 M86 8 C84 5 81.5 4 79.5 4 C75.5 4 73 6.5 73 9.5 C73 13 76 14.5 80 16 C84 17.5 87 19 87 22.5 C87 26 84 28 80 28 C77 28 74 27 73 24" />
+    </group>
+</vector>

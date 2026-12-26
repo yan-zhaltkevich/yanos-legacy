@@ -1,0 +1,898 @@
+{
+  "langs": [
+    "en",
+    "pl",
+    "ru",
+    "uk"
+  ],
+  "title": [
+    "Project brief",
+    "Brief projektu",
+    "Бриф проекта",
+    "Бриф проєкту"
+  ],
+  "intro": [
+    "Tell us about your business and what you would like to build: a website, an app, a bot, automation or an AI assistant. Short answers are fine, and any question can be skipped.",
+    "Opowiedz o swojej firmie i o tym, co chcesz stworzyć: stronę, aplikację, bota, automatyzację albo asystenta AI. Krótkie odpowiedzi wystarczą, każde pytanie można pominąć.",
+    "Расскажите о своём бизнесе и о том, что хотите сделать: сайт, приложение, бота, автоматизацию или ИИ-ассистента. Можно отвечать коротко, любой вопрос можно пропустить.",
+    "Розкажіть про свій бізнес і про те, що хочете зробити: сайт, застосунок, бота, автоматизацію або ШІ-асистента. Можна відповідати коротко, будь-яке питання можна пропустити."
+  ],
+  "minutes": "10–15",
+  "min_seconds": 30,
+  "done": [
+    "Thank you! We will read your brief and get back to you.",
+    "Dziękujemy! Przeczytamy brief i odezwiemy się.",
+    "Спасибо! Мы прочитаем бриф и свяжемся с вами.",
+    "Дякуємо! Ми прочитаємо бриф і зв'яжемося з вами."
+  ],
+  "ai": [
+    "Below is a client's project brief. Summarise the business and the goal in 3–5 sentences, list the must-have features for a first version, the open questions to ask the client, the risks, a rough plan in stages with what each stage delivers, and a suitable technical approach. Write in the language of the field language.",
+    "Poniżej brief projektu klienta. Streść firmę i cel w 3–5 zdaniach, wypisz funkcje niezbędne w pierwszej wersji, pytania do klienta, ryzyka, wstępny plan etapów z rezultatem każdego etapu i odpowiednie podejście techniczne. Pisz w języku z pola language.",
+    "Ниже бриф проекта клиента. Кратко опиши бизнес и цель (3–5 предложений), перечисли обязательные функции первой версии, вопросы, которые стоит задать клиенту, риски, примерный план по этапам с результатом каждого этапа и подходящий технический подход. Пиши на языке поля language.",
+    "Нижче бриф проєкту клієнта. Коротко опиши бізнес і мету (3–5 речень), перелічи обов'язкові функції першої версії, питання до клієнта, ризики, орієнтовний план за етапами з результатом кожного етапу та відповідний технічний підхід. Пиши мовою поля language."
+  ],
+  "sections": [
+    {
+      "id": "business",
+      "title": [
+        "Your business",
+        "Twoja firma",
+        "Ваш бизнес",
+        "Ваш бізнес"
+      ],
+      "items": [
+        {
+          "key": "biz_what",
+          "type": "text",
+          "rows": 3,
+          "q": [
+            "What does your business do?",
+            "Czym zajmuje się Twoja firma?",
+            "Чем занимается ваш бизнес?",
+            "Чим займається ваш бізнес?"
+          ],
+          "placeholder": [
+            "For example: a bakery with delivery in Warsaw",
+            "Na przykład: piekarnia z dostawą w Warszawie",
+            "Например: пекарня с доставкой в Варшаве",
+            "Наприклад: пекарня з доставкою у Варшаві"
+          ]
+        },
+        {
+          "key": "biz_stage",
+          "type": "single",
+          "q": [
+            "What stage is it at?",
+            "Na jakim jest etapie?",
+            "На какой он стадии?",
+            "На якій він стадії?"
+          ],
+          "options": [
+            [
+              "idea",
+              "Just an idea",
+              "Na razie pomysł",
+              "Пока идея",
+              "Поки ідея"
+            ],
+            [
+              "start",
+              "Starting now",
+              "Właśnie startuje",
+              "Только запускается",
+              "Тільки запускається"
+            ],
+            [
+              "lt1",
+              "Working for less than a year",
+              "Działa krócej niż rok",
+              "Работает меньше года",
+              "Працює менше року"
+            ],
+            [
+              "1_3",
+              "1–3 years",
+              "1–3 lata",
+              "1–3 года",
+              "1–3 роки"
+            ],
+            [
+              "3p",
+              "More than 3 years",
+              "Ponad 3 lata",
+              "Больше 3 лет",
+              "Понад 3 роки"
+            ]
+          ]
+        },
+        {
+          "key": "biz_size",
+          "type": "single",
+          "q": [
+            "How many people work in it?",
+            "Ile osób w niej pracuje?",
+            "Сколько в нём работает людей?",
+            "Скільки в ньому працює людей?"
+          ],
+          "options": [
+            [
+              "1",
+              "Just me",
+              "Tylko ja",
+              "Только я",
+              "Тільки я"
+            ],
+            [
+              "2_5",
+              "2–5",
+              "2–5",
+              "2–5",
+              "2–5"
+            ],
+            [
+              "6_20",
+              "6–20",
+              "6–20",
+              "6–20",
+              "6–20"
+            ],
+            [
+              "20p",
+              "More than 20",
+              "Ponad 20",
+              "Больше 20",
+              "Понад 20"
+            ]
+          ]
+        },
+        {
+          "key": "biz_clients",
+          "type": "text",
+          "rows": 2,
+          "q": [
+            "Who are your customers?",
+            "Kim są Twoi klienci?",
+            "Кто ваши клиенты?",
+            "Хто ваші клієнти?"
+          ]
+        },
+        {
+          "key": "biz_links",
+          "type": "text",
+          "rows": 2,
+          "q": [
+            "Links you already have: website, social media, shop",
+            "Linki, które już masz: strona, social media, sklep",
+            "Ссылки, которые уже есть: сайт, соцсети, магазин",
+            "Посилання, які вже є: сайт, соцмережі, магазин"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "goal",
+      "title": [
+        "What to build",
+        "Co stworzyć",
+        "Что сделать",
+        "Що зробити"
+      ],
+      "items": [
+        {
+          "key": "goal_type",
+          "type": "multi",
+          "q": [
+            "What do you need?",
+            "Czego potrzebujesz?",
+            "Что вам нужно?",
+            "Що вам потрібно?"
+          ],
+          "hint": [
+            "You can pick several.",
+            "Można wybrać kilka.",
+            "Можно несколько.",
+            "Можна кілька."
+          ],
+          "other": true,
+          "options": [
+            [
+              "site",
+              "Website",
+              "Strona internetowa",
+              "Сайт",
+              "Сайт"
+            ],
+            [
+              "shop",
+              "Online shop",
+              "Sklep internetowy",
+              "Интернет-магазин",
+              "Інтернет-магазин"
+            ],
+            [
+              "webapp",
+              "Web service or app",
+              "Serwis lub aplikacja webowa",
+              "Веб-сервис или приложение",
+              "Вебсервіс або застосунок"
+            ],
+            [
+              "mobile",
+              "Mobile app",
+              "Aplikacja mobilna",
+              "Мобильное приложение",
+              "Мобільний застосунок"
+            ],
+            [
+              "bot",
+              "Telegram bot",
+              "Bot w Telegramie",
+              "Телеграм-бот",
+              "Телеграм-бот"
+            ],
+            [
+              "ai",
+              "AI assistant or chatbot",
+              "Asystent AI lub chatbot",
+              "ИИ-ассистент или чат-бот",
+              "ШІ-асистент або чат-бот"
+            ],
+            [
+              "automation",
+              "Automation of routine work",
+              "Automatyzacja rutynowej pracy",
+              "Автоматизация рутины",
+              "Автоматизація рутини"
+            ],
+            [
+              "integration",
+              "Connecting services together",
+              "Połączenie usług ze sobą",
+              "Связать сервисы между собой",
+              "Зв'язати сервіси між собою"
+            ],
+            [
+              "design",
+              "Design, logo, branding",
+              "Projekt, logo, branding",
+              "Дизайн, логотип, фирменный стиль",
+              "Дизайн, логотип, фірмовий стиль"
+            ]
+          ]
+        },
+        {
+          "key": "problem",
+          "type": "text",
+          "rows": 3,
+          "q": [
+            "What problem should it solve?",
+            "Jaki problem ma rozwiązać?",
+            "Какую проблему это должно решить?",
+            "Яку проблему це має розв'язати?"
+          ]
+        },
+        {
+          "key": "users",
+          "type": "multi",
+          "q": [
+            "Who will use it?",
+            "Kto będzie z tego korzystał?",
+            "Кто будет этим пользоваться?",
+            "Хто цим користуватиметься?"
+          ],
+          "options": [
+            [
+              "clients",
+              "Customers",
+              "Klienci",
+              "Клиенты",
+              "Клієнти"
+            ],
+            [
+              "staff",
+              "Staff",
+              "Pracownicy",
+              "Сотрудники",
+              "Працівники"
+            ],
+            [
+              "partners",
+              "Partners",
+              "Partnerzy",
+              "Партнёры",
+              "Партнери"
+            ],
+            [
+              "me",
+              "Only me",
+              "Tylko ja",
+              "Только я",
+              "Тільки я"
+            ]
+          ]
+        },
+        {
+          "key": "users_count",
+          "type": "single",
+          "q": [
+            "Roughly how many users a month?",
+            "Mniej więcej ilu użytkowników miesięcznie?",
+            "Примерно сколько пользователей в месяц?",
+            "Приблизно скільки користувачів на місяць?"
+          ],
+          "options": [
+            [
+              "lt100",
+              "Up to 100",
+              "Do 100",
+              "До 100",
+              "До 100"
+            ],
+            [
+              "1k",
+              "100–1,000",
+              "100–1000",
+              "100–1000",
+              "100–1000"
+            ],
+            [
+              "10k",
+              "1,000–10,000",
+              "1000–10 000",
+              "1000–10 000",
+              "1000–10 000"
+            ],
+            [
+              "10kp",
+              "More",
+              "Więcej",
+              "Больше",
+              "Більше"
+            ],
+            [
+              "idk",
+              "Don't know yet",
+              "Jeszcze nie wiem",
+              "Пока не знаю",
+              "Поки не знаю"
+            ]
+          ]
+        },
+        {
+          "key": "features",
+          "type": "text",
+          "rows": 4,
+          "q": [
+            "What should it be able to do?",
+            "Co ma umieć?",
+            "Что это должно уметь?",
+            "Що це має вміти?"
+          ],
+          "hint": [
+            "A list is fine.",
+            "Wystarczy lista.",
+            "Можно списком.",
+            "Можна списком."
+          ]
+        },
+        {
+          "key": "first_version",
+          "type": "text",
+          "rows": 3,
+          "q": [
+            "What must be in the very first version?",
+            "Co musi być w pierwszej wersji?",
+            "Что обязательно должно быть в первой версии?",
+            "Що обов'язково має бути в першій версії?"
+          ]
+        },
+        {
+          "key": "examples",
+          "type": "text",
+          "rows": 2,
+          "q": [
+            "Examples you like (links or names)",
+            "Przykłady, które Ci się podobają (linki lub nazwy)",
+            "Примеры, которые вам нравятся (ссылки или названия)",
+            "Приклади, які вам подобаються (посилання чи назви)"
+          ]
+        },
+        {
+          "key": "platforms",
+          "type": "multi",
+          "q": [
+            "Where should it work?",
+            "Gdzie ma działać?",
+            "Где это должно работать?",
+            "Де це має працювати?"
+          ],
+          "options": [
+            [
+              "phone",
+              "Phone",
+              "Telefon",
+              "Телефон",
+              "Телефон"
+            ],
+            [
+              "computer",
+              "Computer",
+              "Komputer",
+              "Компьютер",
+              "Комп'ютер"
+            ],
+            [
+              "telegram",
+              "Telegram",
+              "Telegram",
+              "Telegram",
+              "Telegram"
+            ],
+            [
+              "instagram",
+              "Instagram, Facebook",
+              "Instagram, Facebook",
+              "Instagram, Facebook",
+              "Instagram, Facebook"
+            ],
+            [
+              "whatsapp",
+              "WhatsApp",
+              "WhatsApp",
+              "WhatsApp",
+              "WhatsApp"
+            ]
+          ]
+        },
+        {
+          "key": "languages",
+          "type": "multi",
+          "q": [
+            "In which languages?",
+            "W jakich językach?",
+            "На каких языках?",
+            "Якими мовами?"
+          ],
+          "other": true,
+          "options": [
+            [
+              "en",
+              "English",
+              "Angielski",
+              "Английский",
+              "Англійська"
+            ],
+            [
+              "pl",
+              "Polish",
+              "Polski",
+              "Польский",
+              "Польська"
+            ],
+            [
+              "ru",
+              "Russian",
+              "Rosyjski",
+              "Русский",
+              "Російська"
+            ],
+            [
+              "uk",
+              "Ukrainian",
+              "Ukraiński",
+              "Украинский",
+              "Українська"
+            ],
+            [
+              "de",
+              "German",
+              "Niemiecki",
+              "Немецкий",
+              "Німецька"
+            ]
+          ]
+        },
+        {
+          "key": "payments",
+          "type": "single",
+          "q": [
+            "Do you need online payments?",
+            "Czy potrzebne są płatności online?",
+            "Нужна ли оплата онлайн?",
+            "Чи потрібна оплата онлайн?"
+          ],
+          "options": [
+            [
+              "yes",
+              "Yes",
+              "Tak",
+              "Да",
+              "Так"
+            ],
+            [
+              "no",
+              "No",
+              "Nie",
+              "Нет",
+              "Ні"
+            ],
+            [
+              "idk",
+              "Not sure",
+              "Nie wiem",
+              "Не уверен(а)",
+              "Не впевнений(а)"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "look",
+      "title": [
+        "Content and look",
+        "Treści i wygląd",
+        "Контент и дизайн",
+        "Контент і дизайн"
+      ],
+      "items": [
+        {
+          "key": "brand",
+          "type": "single",
+          "q": [
+            "Do you have a logo and brand style?",
+            "Czy masz logo i styl marki?",
+            "Есть ли логотип и фирменный стиль?",
+            "Чи є логотип і фірмовий стиль?"
+          ],
+          "options": [
+            [
+              "full",
+              "Logo and style",
+              "Logo i styl",
+              "Логотип и стиль",
+              "Логотип і стиль"
+            ],
+            [
+              "logo",
+              "Only a logo",
+              "Tylko logo",
+              "Только логотип",
+              "Тільки логотип"
+            ],
+            [
+              "none",
+              "Nothing yet",
+              "Jeszcze nic",
+              "Пока ничего",
+              "Поки нічого"
+            ]
+          ]
+        },
+        {
+          "key": "content",
+          "type": "single",
+          "q": [
+            "Are texts and photos ready?",
+            "Czy teksty i zdjęcia są gotowe?",
+            "Готовы ли тексты и фото?",
+            "Чи готові тексти й фото?"
+          ],
+          "options": [
+            [
+              "ready",
+              "Yes",
+              "Tak",
+              "Да",
+              "Так"
+            ],
+            [
+              "part",
+              "Partly",
+              "Częściowo",
+              "Частично",
+              "Частково"
+            ],
+            [
+              "help",
+              "Need help with them",
+              "Potrzebuję pomocy",
+              "Нужна помощь",
+              "Потрібна допомога"
+            ]
+          ]
+        },
+        {
+          "key": "style",
+          "type": "multi",
+          "q": [
+            "What should it feel like?",
+            "Jakie ma sprawiać wrażenie?",
+            "Каким должно ощущаться?",
+            "Яким має відчуватися?"
+          ],
+          "options": [
+            [
+              "minimal",
+              "Calm and minimal",
+              "Spokojne i minimalistyczne",
+              "Спокойно и минималистично",
+              "Спокійно й мінімалістично"
+            ],
+            [
+              "bright",
+              "Bright",
+              "Jaskrawe",
+              "Ярко",
+              "Яскраво"
+            ],
+            [
+              "premium",
+              "Premium",
+              "Premium",
+              "Премиально",
+              "Преміально"
+            ],
+            [
+              "friendly",
+              "Friendly",
+              "Przyjazne",
+              "Дружелюбно",
+              "Дружньо"
+            ],
+            [
+              "tech",
+              "Technical, modern",
+              "Techniczne, nowoczesne",
+              "Технологично, современно",
+              "Технологічно, сучасно"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "time_budget",
+      "title": [
+        "Time and budget",
+        "Czas i budżet",
+        "Сроки и бюджет",
+        "Терміни й бюджет"
+      ],
+      "items": [
+        {
+          "key": "deadline",
+          "type": "single",
+          "q": [
+            "When do you need it?",
+            "Na kiedy jest potrzebne?",
+            "Когда это нужно?",
+            "Коли це потрібно?"
+          ],
+          "options": [
+            [
+              "asap",
+              "As soon as possible",
+              "Jak najszybciej",
+              "Как можно скорее",
+              "Якомога швидше"
+            ],
+            [
+              "1m",
+              "Within a month",
+              "W ciągu miesiąca",
+              "В течение месяца",
+              "Протягом місяця"
+            ],
+            [
+              "3m",
+              "1–3 months",
+              "1–3 miesiące",
+              "1–3 месяца",
+              "1–3 місяці"
+            ],
+            [
+              "later",
+              "No rush",
+              "Bez pośpiechu",
+              "Не срочно",
+              "Не терміново"
+            ]
+          ]
+        },
+        {
+          "key": "budget",
+          "type": "single",
+          "q": [
+            "What budget do you have in mind?",
+            "Jaki budżet bierzesz pod uwagę?",
+            "На какой бюджет вы рассчитываете?",
+            "На який бюджет ви розраховуєте?"
+          ],
+          "options": [
+            [
+              "500",
+              "Up to €500",
+              "Do 500 €",
+              "До 500 €",
+              "До 500 €"
+            ],
+            [
+              "1500",
+              "€500–1,500",
+              "500–1500 €",
+              "500–1500 €",
+              "500–1500 €"
+            ],
+            [
+              "5000",
+              "€1,500–5,000",
+              "1500–5000 €",
+              "1500–5000 €",
+              "1500–5000 €"
+            ],
+            [
+              "5000p",
+              "More than €5,000",
+              "Ponad 5000 €",
+              "Больше 5000 €",
+              "Понад 5000 €"
+            ],
+            [
+              "idk",
+              "Not sure yet",
+              "Jeszcze nie wiem",
+              "Пока не знаю",
+              "Поки не знаю"
+            ]
+          ]
+        },
+        {
+          "key": "support",
+          "type": "single",
+          "q": [
+            "Will you need support after launch?",
+            "Czy potrzebne będzie wsparcie po starcie?",
+            "Нужна ли поддержка после запуска?",
+            "Чи потрібна підтримка після запуску?"
+          ],
+          "options": [
+            [
+              "yes",
+              "Yes",
+              "Tak",
+              "Да",
+              "Так"
+            ],
+            [
+              "maybe",
+              "Maybe",
+              "Może",
+              "Возможно",
+              "Можливо"
+            ],
+            [
+              "no",
+              "No",
+              "Nie",
+              "Нет",
+              "Ні"
+            ]
+          ]
+        },
+        {
+          "key": "priority",
+          "type": "single",
+          "q": [
+            "What matters most?",
+            "Co jest najważniejsze?",
+            "Что важнее всего?",
+            "Що найважливіше?"
+          ],
+          "options": [
+            [
+              "speed",
+              "Speed",
+              "Szybkość",
+              "Скорость",
+              "Швидкість"
+            ],
+            [
+              "price",
+              "Price",
+              "Cena",
+              "Цена",
+              "Ціна"
+            ],
+            [
+              "quality",
+              "Quality",
+              "Jakość",
+              "Качество",
+              "Якість"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "contact",
+      "title": [
+        "Contact",
+        "Kontakt",
+        "Связь",
+        "Зв'язок"
+      ],
+      "items": [
+        {
+          "key": "extra",
+          "type": "text",
+          "rows": 4,
+          "q": [
+            "Anything else we should know?",
+            "Coś jeszcze, o czym powinniśmy wiedzieć?",
+            "Что ещё нам стоит знать?",
+            "Що ще нам варто знати?"
+          ]
+        },
+        {
+          "key": "contact_way",
+          "type": "single",
+          "q": [
+            "How is it best to reach you?",
+            "Jak najlepiej się z Tobą skontaktować?",
+            "Как с вами удобнее связаться?",
+            "Як з вами зручніше зв'язатися?"
+          ],
+          "options": [
+            [
+              "telegram",
+              "Telegram",
+              "Telegram",
+              "Telegram",
+              "Telegram"
+            ],
+            [
+              "whatsapp",
+              "WhatsApp",
+              "WhatsApp",
+              "WhatsApp",
+              "WhatsApp"
+            ],
+            [
+              "email",
+              "Email",
+              "E-mail",
+              "Почта",
+              "Пошта"
+            ],
+            [
+              "phone",
+              "Phone call",
+              "Telefon",
+              "Звонок",
+              "Дзвінок"
+            ]
+          ]
+        },
+        {
+          "key": "contact",
+          "type": "text",
+          "rows": 2,
+          "q": [
+            "Your name and contact",
+            "Imię i kontakt",
+            "Как к вам обращаться и контакт",
+            "Як до вас звертатися та контакт"
+          ],
+          "hint": [
+            "Optional: only if you want us to reply.",
+            "Opcjonalnie: tylko jeśli chcesz odpowiedzi.",
+            "Необязательно: только если хотите ответ.",
+            "Необов'язково: лише якщо хочете відповідь."
+          ]
+        }
+      ]
+    }
+  ]
+}

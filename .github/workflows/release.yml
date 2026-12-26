@@ -1,0 +1,58 @@
+# Every push to main: tests; if green, a release tag r<YYYYMMDD>-<HHMM>-<sha7>.
+# The Pi (yanos-update.timer) picks up the newest tag within ~2 minutes, re-runs the tests,
+# switches, checks health and rolls back on failure.
+name: test-and-release
+
+on:
+  push:
+    branches: [main]
+  pull_request:            # tests only (contributors' PRs need them green to merge, AGENTS.md §1)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: core/requirements.txt
+
+      - name: Install
+        run: pip install -r core/requirements.txt pytest
+
+      - name: Tests
+        run: python -m pytest
+
+      - name: Shell syntax
+        run: for f in deploy/pi/*.sh deploy/pi/yanos-ctl deploy/pi/yanos-set-secret; do bash -n "$f"; done
+
+      - name: JavaScript syntax (launcher, admin, shared UI)
+        run: for f in $(find core/yanos_core/web -name '*.js'); do node --check "$f"; done
+
+      - name: Python syntax of root tools
+        run: python -m py_compile deploy/pi/yanos-apply deploy/pi/yanos-update deploy/pi/yanos-backup
+
+  release:
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="r$(date -u +%Y%m%d-%H%M)-${GITHUB_SHA::7}"
+          gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" \
+            --notes "$(git log -1 --pretty=format:'%s%n%n%b')"

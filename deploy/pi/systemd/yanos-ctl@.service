@@ -1,0 +1,18 @@
+[Unit]
+Description=YanOS root helper (one request)
+
+[Service]
+Type=simple
+ExecStart=/usr/local/sbin/yanos-ctl
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+TimeoutSec=40
+NoNewPrivileges=yes
+ProtectHome=yes
+PrivateTmp=yes
+# no PrivateDevices: vcgencmd needs /dev/vchiq
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+RestrictRealtime=yes
+LockPersonality=yes

@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="__LANG__">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Browser · YanOS</title>
+<style>
+  :root { --bg:#f4f4f6; --surface:#fff; --surface-2:#efeff2; --text:#121216; --text-2:#5f5f6b; --text-3:#9898a3; --line:rgba(16,16,24,.1);
+    --accent:#2f6fed; --green:#1f9d55; --red:#e5484d; color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0f1012; --surface:#18191c; --surface-2:#222327; --text:#f1f1f3; --text-2:#a3a3ad;
+    --text-3:#6f6f79; --line:rgba(255,255,255,.1); --accent:#4d8dff; --green:#3fbf74; --red:#f06468; color-scheme: dark; } }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { display: flex; flex-direction: column; overflow: hidden; }
+  .bar { display: flex; align-items: center; gap: 4px; padding: 6px 8px; background: var(--surface); border-bottom: 1px solid var(--line); flex: none; }
+  .bar button { width: 34px; height: 34px; border: 0; border-radius: 10px; background: transparent; color: var(--text-2); display: grid; place-items: center; cursor: pointer; flex: none; position: relative; }
+  .bar button:hover { background: var(--surface-2); color: var(--text); } .bar button:disabled { opacity: .35; pointer-events: none; }
+  .bar svg { width: 19px; height: 19px; fill: currentColor; }
+  #addr { flex: 1; min-width: 0; height: 34px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); border-radius: 10px; padding: 0 12px; font: inherit; outline: none; }
+  #addr:focus { border-color: var(--accent); background: var(--surface); }
+  .badge { position: absolute; top: 3px; right: 3px; min-width: 15px; height: 15px; border-radius: 8px; background: var(--accent); color: #fff; font-size: 10px; font-weight: 700; display: none; place-items: center; padding: 0 3px; }
+  .badge.on { display: grid; }
+  #view { flex: 1; position: relative; background: var(--surface); }
+  #view iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
+  #home { position: absolute; inset: 0; overflow: auto; padding: 48px 16px; display: flex; flex-direction: column; align-items: center; gap: 22px; background: var(--bg); }
+  #home h1 { margin: 0; font-size: 22px; font-weight: 700; } #home p { margin: 0; color: var(--text-2); text-align: center; max-width: 520px; }
+  #homeForm { width: min(560px, 100%); } #homeQ { width: 100%; height: 46px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--text); padding: 0 16px; font: inherit; font-size: 15px; outline: none; }
+  #homeQ:focus { border-color: var(--accent); }
+  .quick { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 560px; }
+  .quick button { border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 12px; padding: 9px 14px; font: inherit; cursor: pointer; }
+  .quick button:hover { border-color: var(--accent); }
+  .scrim { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: grid; place-items: center; z-index: 10; padding: 16px; }
+  .box { background: var(--surface); color: var(--text); width: min(460px, 100%); max-height: calc(100vh - 32px); overflow: auto; border-radius: 20px; padding: 18px 18px 14px; border: 1px solid var(--line); box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+  .box h3 { margin: 0 0 4px; font-size: 17px; } .box .sub { color: var(--text-2); font-size: 13px; margin-bottom: 12px; word-break: break-all; }
+  .box label { display: block; color: var(--text-2); font-size: 12.5px; margin: 10px 0 4px; }
+  .box input { width: 100%; height: 40px; border-radius: 11px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); padding: 0 12px; font: inherit; outline: none; }
+  .box input:focus { border-color: var(--accent); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; max-height: 150px; overflow: auto; margin-top: 6px; }
+  .chips button { border: 1px solid var(--line); background: var(--surface-2); color: var(--text); border-radius: 9px; padding: 5px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+  .chips button.on { border-color: var(--accent); color: var(--accent); }
+  .acts { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
+  .acts button { border: 0; border-radius: 12px; padding: 10px 16px; font: inherit; font-weight: 600; cursor: pointer; background: var(--surface-2); color: var(--text); }
+  .acts button.pri { background: var(--accent); color: #fff; }
+  #panel { position: fixed; top: 52px; right: 8px; width: min(380px, calc(100vw - 16px)); max-height: 70vh; overflow: auto; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 16px; box-shadow: 0 12px 40px rgba(0,0,0,.25); padding: 10px; z-index: 5; display: none; }
+  #panel.on { display: block; } #panel h4 { margin: 4px 6px 8px; font-size: 14px; }
+  .job { padding: 8px 6px; border-top: 1px solid var(--line); } .job:first-of-type { border-top: 0; }
+  .job b { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .job small { color: var(--text-3); } .job.done small { color: var(--green); } .job.error small { color: var(--red); }
+  .meter { height: 4px; border-radius: 2px; background: var(--surface-2); margin-top: 6px; overflow: hidden; } .meter i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .4s; }
+  .empty { color: var(--text-3); padding: 12px 6px; }
+  .tform { display: flex; gap: 6px; padding: 0 4px 8px; flex-wrap: wrap; } .tform input:not([type=file]) { flex: 1; min-width: 160px; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); padding: 0 10px; font: inherit; outline: none; }
+  .tform button, .tfile span { height: 34px; border: 0; border-radius: 10px; padding: 0 12px; background: var(--accent); color: #fff; font: inherit; font-weight: 600; cursor: pointer; display: inline-grid; place-items: center; }
+  .tfile span { background: var(--surface-2); color: var(--text); font-weight: 500; }
+  .job .x { float: right; border: 0; background: none; color: var(--text-3); cursor: pointer; font: inherit; font-size: 12px; }
+  #toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 12px; z-index: 20; display: none; max-width: calc(100vw - 32px); }
+  .foot { color: var(--text-3); font-size: 12px; text-align: center; } .foot a { color: inherit; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <button id="back" title="Back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15.4 5.4 14 4l-8 8 8 8 1.4-1.4L8.8 12z"/></svg></button>
+  <button id="fwd" title="Forward" aria-label="Forward"><svg viewBox="0 0 24 24"><path d="M8.6 5.4 10 4l8 8-8 8-1.4-1.4 6.6-6.6z"/></svg></button>
+  <button id="reload" title="Reload" aria-label="Reload"><svg viewBox="0 0 24 24"><path d="M17.7 6.3A8 8 0 1 0 20 12h-2a6 6 0 1 1-1.8-4.2L13 11h7V4z"/></svg></button>
+  <button id="homeBtn" title="Home" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3z"/></svg></button>
+  <input id="addr" autocomplete="off" spellcheck="false" inputmode="url">
+  <button id="dl" title="Downloads" aria-label="Downloads"><svg viewBox="0 0 24 24"><path d="M11 4h2v8.2l3.3-3.3 1.4 1.4L12 16l-5.7-5.7 1.4-1.4 3.3 3.3zM5 18h14v2H5z"/></svg><span class="badge" id="dlBadge"></span></button>
+</div>
+<div id="view">
+  <div id="home">
+    <h1 id="homeTitle"></h1>
+    <p id="homeSub"></p>
+    <form id="homeForm"><input id="homeQ" autocomplete="off"></form>
+    <div class="quick" id="quick"></div>
+    <div class="foot" id="foot"></div>
+  </div>
+</div>
+<div id="panel"><h4 id="tTitle"></h4>
+  <form id="tForm" class="tform"><input id="tIn" autocomplete="off" spellcheck="false"><button type="submit" id="tAdd"></button>
+    <label class="tfile" id="tFileL"><input type="file" accept=".torrent,application/x-bittorrent" hidden id="tFile"><span></span></label></form>
+  <div id="tors"></div><h4 id="dlTitle"></h4><div id="jobs"></div></div>
+<div id="toast"></div>
+<script src="/vendor/baremux/index.js"></script>
+<script src="/vendor/scramjet/scramjet.all.js"></script>
+<script>
+"use strict";
+const TOKEN = "__API_TOKEN__";
+const LANG = (document.documentElement.lang || "en").slice(0, 2);
+const W = {
+  title: ["Browser", "Przeglądarka", "Браузер", "Браузер"],
+  sub: ["Sites open here, and whatever you download goes straight into YanOS Drive — the Pi fetches it, not your device.",
+        "Strony otwierają się tutaj, a wszystko, co pobierzesz, trafia od razu na Dysk YanOS — pobiera Pi, nie twoje urządzenie.",
+        "Сайты открываются здесь, а всё, что скачиваете, сразу уходит в Диск YanOS — качает Pi, а не ваше устройство.",
+        "Сайти відкриваються тут, а все, що завантажуєте, одразу йде в Диск YanOS — завантажує Pi, а не ваш пристрій."],
+  search: ["Search or type an address", "Szukaj lub wpisz adres", "Поиск или адрес сайта", "Пошук або адреса сайту"],
+  save_t: ["Save to YanOS Drive", "Zapisz na Dysku YanOS", "Сохранить в Диск YanOS", "Зберегти в Диск YanOS"],
+  name: ["File name", "Nazwa pliku", "Имя файла", "Назва файлу"],
+  folder: ["Folder", "Folder", "Папка", "Тека"],
+  new_folder: ["Folder in Drive, e.g. Plex/Фильмы", "Folder na Dysku, np. Plex/Фильмы", "Папка в Диске, например Plex/Фильмы", "Тека в Диску, наприклад Plex/Фильмы"],
+  save: ["Save", "Zapisz", "Сохранить", "Зберегти"], cancel: ["Cancel", "Anuluj", "Отмена", "Скасувати"],
+  started: ["Saving into YanOS Drive — see Downloads", "Zapisywanie na Dysk YanOS — zobacz Pobrane", "Сохраняется в Диск YanOS — смотрите «Загрузки»", "Зберігається в Диск YanOS — дивіться «Завантаження»"],
+  downloads: ["Downloads into Drive", "Pobrane na Dysk", "Загрузки в Диск", "Завантаження в Диск"],
+  none: ["Nothing yet. Click download on any site.", "Na razie nic. Kliknij pobierz na dowolnej stronie.", "Пока ничего. Нажмите «скачать» на любом сайте.", "Поки нічого. Натисніть «завантажити» на будь-якому сайті."],
+  done: ["Saved to Drive", "Zapisano na Dysku", "Сохранено в Диск", "Збережено в Диск"],
+  failed: ["Failed", "Nie udało się", "Не удалось", "Не вдалося"],
+  sw: ["This browser can not run the YanOS browser (no service workers).", "Ta przeglądarka nie obsługuje przeglądarki YanOS.", "Этот браузер не поддерживает браузер YanOS (нет service worker).", "Цей браузер не підтримує браузер YanOS."],
+  torrent_t: ["Download the torrent into YanOS Drive", "Pobierz torrent na Dysk YanOS", "Скачать торрент в Диск YanOS", "Завантажити торрент у Диск YanOS"],
+  torrent_sub: ["The Pi downloads it (one at a time, up to 8 GB), sends the files to Telegram and frees its disk.",
+    "Pi pobiera (po jednym, do 8 GB), wysyła pliki do Telegrama i zwalnia dysk.",
+    "Качает Pi (по одной раздаче, до 8 ГБ), отправляет файлы в Telegram и освобождает свой диск.",
+    "Завантажує Pi (по одній роздачі, до 8 ГБ), надсилає файли в Telegram і звільняє свій диск."],
+  torrents: ["Torrents", "Torrenty", "Торренты", "Торенти"],
+  magnet: ["magnet:… or a link to a .torrent", "magnet:… lub link do .torrent", "magnet:… или ссылка на .torrent", "magnet:… або посилання на .torrent"],
+  add: ["Download", "Pobierz", "Скачать", "Завантажити"], file_t: [".torrent file", "Plik .torrent", "Файл .torrent", "Файл .torrent"],
+  st_metadata: ["Getting the file list…", "Pobieranie listy plików…", "Получаю список файлов…", "Отримую список файлів…"],
+  st_downloading: ["Downloading", "Pobieranie", "Скачивается", "Завантажується"],
+  st_uploading: ["Sending to Telegram", "Wysyłanie do Telegrama", "Отправка в Telegram", "Надсилання в Telegram"],
+  too_large: ["Over 8 GB or not enough space on the Pi", "Ponad 8 GB lub za mało miejsca na Pi", "Больше 8 ГБ или не хватает места на Pi", "Понад 8 ГБ або бракує місця на Pi"],
+  no_torrents: ["Torrents are not installed on the Pi yet", "Torrenty nie są jeszcze zainstalowane na Pi", "Торренты на Pi ещё не установлены", "Торенти на Pi ще не встановлені"],
+  stop: ["Cancel", "Anuluj", "Отменить", "Скасувати"],
+  credits: ["Built on Scramjet, bare-mux and libcurl.js (AGPL-3.0 / MIT / LGPL-3.0):", "Na bazie Scramjet, bare-mux i libcurl.js (AGPL-3.0 / MIT / LGPL-3.0):", "Работает на Scramjet, bare-mux и libcurl.js (AGPL-3.0 / MIT / LGPL-3.0):", "Працює на Scramjet, bare-mux і libcurl.js (AGPL-3.0 / MIT / LGPL-3.0):"],
+};
+const t = (k) => (W[k] || [k])[Math.max(0, ["en", "pl", "ru", "uk"].indexOf(LANG))];
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const kb = (n) => !n ? "" : n < 1048576 ? (n / 1024).toFixed(0) + " KB" : n < 1073741824 ? (n / 1048576).toFixed(1) + " MB" : (n / 1073741824).toFixed(2) + " GB";
+const api = (path, opts = {}) => fetch("/api/" + path, { ...opts, headers: { "x-yanos-browser": TOKEN, "content-type": "application/json", ...(opts.headers || {}) } }).then((r) => r.json());
+function toast(s) { const el = $("toast"); el.textContent = s; el.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => (el.style.display = "none"), 3200); }
+
+$("homeTitle").textContent = t("title"); $("homeSub").textContent = t("sub");
+$("homeQ").placeholder = $("addr").placeholder = t("search"); $("dlTitle").textContent = t("downloads");
+$("tTitle").textContent = t("torrents"); $("tIn").placeholder = t("magnet"); $("tAdd").textContent = t("add"); $("tFileL").querySelector("span").textContent = t("file_t");
+$("foot").innerHTML = `${esc(t("credits"))} <a href="https://github.com/MercuryWorkshop/scramjet" target="_blank" rel="noopener">scramjet</a> ·
+  <a href="https://github.com/MercuryWorkshop/bare-mux" target="_blank" rel="noopener">bare-mux</a> · <a href="https://github.com/MercuryWorkshop/CurlTransport" target="_blank" rel="noopener">libcurl-transport</a>`;
+const QUICK = [["Google Drive", "https://drive.google.com"], ["Mega", "https://mega.nz"], ["Dropbox", "https://www.dropbox.com"], ["OneDrive", "https://onedrive.live.com"],
+  ["Gmail", "https://mail.google.com"], ["Internet Archive", "https://archive.org"], ["DuckDuckGo", "https://duckduckgo.com"]];
+$("quick").innerHTML = QUICK.map(([n, u]) => `<button data-u="${esc(u)}">${esc(n)}</button>`).join("");
+
+function toUrl(q) {
+  q = q.trim();
+  if (!q) return "";
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(q)) return q;
+  if (/^[^\s]+\.[a-z]{2,}(\/.*)?$/i.test(q)) return "https://" + q;
+  return "https://duckduckgo.com/?q=" + encodeURIComponent(q);
+}
+
+let frame = null, ready = null;
+async function boot() {
+  if (!("serviceWorker" in navigator)) { toast(t("sw")); throw new Error("no sw"); }
+  // Scramjet makes its database first, the service worker comes after (the other way round its tables are missing)
+  const { ScramjetController } = $scramjetLoadController();
+  const make = () => new ScramjetController({ prefix: "/scramjet/",
+    files: { wasm: "/vendor/scramjet/scramjet.wasm.wasm", all: "/vendor/scramjet/scramjet.all.js", sync: "/vendor/scramjet/scramjet.sync.js" } });
+  let scramjet = make();
+  try { await scramjet.init(); }
+  catch (e) {                                         // a database left half-made: start it again once
+    await new Promise((res) => { const r = indexedDB.deleteDatabase("$scramjet"); r.onsuccess = r.onerror = r.onblocked = res; });
+    scramjet = make(); await scramjet.init();
+  }
+  await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+  await navigator.serviceWorker.ready;
+  const conn = new BareMux.BareMuxConnection("/vendor/baremux/worker.js");
+  await conn.setTransport("/vendor/libcurl/index.mjs", [{ websocket: (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/wisp/" }]);
+  frame = scramjet.createFrame();
+  $("view").appendChild(frame.frame);
+  frame.frame.style.display = "none";
+  frame.addEventListener("urlchange", (e) => { if (document.activeElement !== $("addr")) $("addr").value = e.url || ""; });
+}
+const FILE_LINK = /\.(mp4|m4v|mkv|avi|mov|webm|wmv|flv|ts|mp3|m4a|flac|wav|ogg|zip|rar|7z|tar|gz|iso|apk|exe|srt|torrent)$/i;
+function go(q) {
+  if (/^magnet:\?/i.test(q.trim())) return torrentDialog({ magnet: q.trim(), name: "magnet" });
+  const url = toUrl(q);
+  if (!url) return;
+  $("addr").value = url;
+  try {                                      // a direct link to a file: straight to "Save to Drive", nothing to open
+    const u = new URL(url);
+    if (FILE_LINK.test(u.pathname)) return saveDialog({ url, cookie: "", referer: "", name: decodeURIComponent(u.pathname.split("/").pop()), size: 0 });
+  } catch (e) { /* not a URL */ }
+  (ready ||= boot()).then(() => { $("home").style.display = "none"; frame.frame.style.display = "block"; frame.go(url); }).catch((e) => toast(String(e.message || e)));
+}
+function home() { $("home").style.display = "flex"; if (frame) frame.frame.style.display = "none"; $("addr").value = ""; $("homeQ").focus(); }
+
+$("homeForm").addEventListener("submit", (e) => { e.preventDefault(); go($("homeQ").value); });
+$("addr").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); go($("addr").value); $("addr").blur(); } });
+$("addr").addEventListener("focus", () => $("addr").select());
+$("quick").addEventListener("click", (e) => { const b = e.target.closest("[data-u]"); if (b) go(b.dataset.u); });
+$("back").onclick = () => frame && frame.back();
+$("fwd").onclick = () => frame && frame.forward();
+$("reload").onclick = () => frame && frame.reload();
+$("homeBtn").onclick = home;
+// start the proxy in the background, so the first site opens without waiting
+ready = boot().catch(() => {});
+
+// ---- downloads: the service worker hands them over; the Pi fetches them into Drive ----
+let folders = [];
+async function saveDialog(d) {
+  if (/bittorrent/i.test(d.mime || "") || /\.torrent$/i.test(d.name || "")) return torrentDialog({ url: d.url, cookie: d.cookie, referer: d.referer, name: d.name });
+  if (!folders.length) folders = (await api("folders").catch(() => ({ folders: [] }))).folders || [];
+  let folder = localStorage.getItem("yanos-browser-folder") || "Загрузки";
+  const el = document.createElement("div");
+  el.className = "scrim";
+  el.innerHTML = `<div class="box"><h3>${esc(t("save_t"))}</h3><div class="sub">${esc(d.url.slice(0, 160))}${d.size ? " · " + kb(d.size) : ""}</div>
+    <label>${esc(t("name"))}</label><input data-n value="${esc(d.name)}">
+    <label>${esc(t("folder"))}</label><input data-f value="${esc(folder)}" placeholder="${esc(t("new_folder"))}">
+    <div class="chips">${folders.map((f) => `<button data-c="${esc(f)}" class="${f === folder ? "on" : ""}">${esc(f)}</button>`).join("")}</div>
+    <div class="acts"><button data-a="cancel">${esc(t("cancel"))}</button><button class="pri" data-a="save">${esc(t("save"))}</button></div></div>`;
+  document.body.appendChild(el);
+  const fin = el.querySelector("[data-f]");
+  el.addEventListener("click", async (e) => {
+    const c = e.target.closest("[data-c]");
+    if (c) { fin.value = c.dataset.c; el.querySelectorAll("[data-c]").forEach((b) => b.classList.toggle("on", b === c)); return; }
+    const a = e.target.closest("[data-a]")?.dataset.a;
+    if (e.target === el || a === "cancel") return el.remove();
+    if (a === "save") {
+      const name = el.querySelector("[data-n]").value.trim() || d.name, f = fin.value.trim().replace(/^\/+|\/+$/g, "");
+      try { localStorage.setItem("yanos-browser-folder", f); } catch (er) { /* private */ }
+      el.remove();
+      const r = await api("save", { method: "POST", body: JSON.stringify({ url: d.url, cookie: d.cookie, referer: d.referer, name, folder: f }) }).catch(() => null);
+      if (r && r.job) { toast(t("started")); poll(); } else toast(t("failed"));
+    }
+  });
+}
+navigator.serviceWorker?.addEventListener("message", (e) => { if (e.data && e.data.type === "yanos-download") saveDialog(e.data); });
+
+async function torrentDialog(d) {
+  if (!folders.length) folders = (await api("folders").catch(() => ({ folders: [] }))).folders || [];
+  let folder = localStorage.getItem("yanos-browser-folder") || "Plex/Фильмы";
+  const el = document.createElement("div");
+  el.className = "scrim";
+  el.innerHTML = `<div class="box"><h3>${esc(t("torrent_t"))}</h3><div class="sub">${esc((d.name || "").slice(0, 120))}<br>${esc(t("torrent_sub"))}</div>
+    <label>${esc(t("folder"))}</label><input data-f value="${esc(folder)}" placeholder="${esc(t("new_folder"))}">
+    <div class="chips">${folders.map((f) => `<button data-c="${esc(f)}" class="${f === folder ? "on" : ""}">${esc(f)}</button>`).join("")}</div>
+    <div class="acts"><button data-a="cancel">${esc(t("cancel"))}</button><button class="pri" data-a="go">${esc(t("add"))}</button></div></div>`;
+  document.body.appendChild(el);
+  const fin = el.querySelector("[data-f]");
+  el.addEventListener("click", async (e) => {
+    const c = e.target.closest("[data-c]");
+    if (c) { fin.value = c.dataset.c; el.querySelectorAll("[data-c]").forEach((b) => b.classList.toggle("on", b === c)); return; }
+    const a = e.target.closest("[data-a]")?.dataset.a;
+    if (e.target === el || a === "cancel") return el.remove();
+    if (a === "go") {
+      const f = fin.value.trim().replace(/^\/+|\/+$/g, "");
+      try { localStorage.setItem("yanos-browser-folder", f); } catch (er) { /* private */ }
+      el.remove();
+      const body = { folder: f, ...(d.magnet ? { magnet: d.magnet } : d.file ? { file: d.file } : { url: d.url, cookie: d.cookie, referer: d.referer }) };
+      const r = await api("torrent", { method: "POST", body: JSON.stringify(body) }).catch(() => null);
+      if (r && r.torrent) { toast(t("started")); $("panel").classList.add("on"); poll(); }
+      else toast(r && r.error === "torrents_not_installed" ? t("no_torrents") : t("failed") + (r && r.error ? ": " + r.error : ""));
+    }
+  });
+}
+$("tForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const v = $("tIn").value.trim();
+  if (!v) return;
+  $("tIn").value = "";
+  if (/^magnet:\?/i.test(v)) torrentDialog({ magnet: v, name: "magnet" });
+  else torrentDialog({ url: toUrl(v), cookie: "", referer: "", name: v });
+});
+$("tFile").addEventListener("change", async () => {
+  const f = $("tFile").files[0];
+  if (!f) return;
+  const b64 = await new Promise((res) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1] || ""); r.readAsDataURL(f); });
+  $("tFile").value = "";
+  torrentDialog({ file: b64, name: f.name });
+});
+function torrentRow(j) {
+  const pct = (a, b) => b ? Math.min(100, Math.round((a / b) * 100)) : 0;
+  const state = j.status === "metadata" ? t("st_metadata")
+    : j.status === "downloading" ? `${t("st_downloading")} · ${pct(j.done, j.size)}% · ${kb(j.done)} / ${kb(j.size)}${j.rate ? " · " + kb(j.rate) + "/s" : ""}`
+    : j.status === "uploading" ? `${t("st_uploading")} · ${pct(j.uploaded, j.size)}%`
+    : j.status === "done" ? `${t("done")} · ${j.folder || "/"} · ${kb(j.size)}`
+    : `${t("failed")}: ${j.error === "too_large" ? t("too_large") : j.error}`;
+  const bar = j.status === "downloading" ? pct(j.done, j.size) : j.status === "uploading" ? pct(j.uploaded, j.size) : 0;
+  const live = ["metadata", "downloading", "uploading"].includes(j.status);
+  return `<div class="job ${j.status === "done" ? "done" : j.status === "error" ? "error" : ""}">${live && j.status !== "uploading" ? `<button class="x" data-cancel="${esc(j.hash)}">${esc(t("stop"))}</button>` : ""}
+    <b>${esc(j.name)}</b><small>${esc(state)}</small>${live ? `<div class="meter"><i style="width:${j.status === "metadata" ? 8 : bar}%"></i></div>` : ""}</div>`;
+}
+$("tors").addEventListener("click", async (e) => {
+  const c = e.target.closest("[data-cancel]");
+  if (c) { await api("torrent/cancel", { method: "POST", body: JSON.stringify({ hash: c.dataset.cancel }) }).catch(() => {}); poll(); }
+});
+
+let polling = null;
+async function poll() {
+  const [{ jobs = [] }, tr] = await Promise.all([api("jobs").catch(() => ({})), api("torrents").catch(() => ({}))]);
+  const tors = (tr && tr.torrents) || [];
+  $("tForm").style.display = tr && tr.enabled ? "" : "none";
+  $("tors").innerHTML = tr && tr.enabled ? tors.map(torrentRow).join("") : `<div class="empty">${esc(t("no_torrents"))}</div>`;
+  const running = jobs.filter((j) => j.status === "running").length + tors.filter((j) => ["metadata", "downloading", "uploading"].includes(j.status)).length;
+  $("dlBadge").textContent = running || ""; $("dlBadge").classList.toggle("on", running > 0);
+  $("jobs").innerHTML = jobs.length ? jobs.map((j) => `<div class="job ${j.status}"><b>${esc(j.name)}</b>
+      <small>${j.status === "done" ? esc(t("done")) + " · " + esc(j.folder || "/") + " · " + kb(j.size)
+        : j.status === "error" ? esc(t("failed")) + ": " + esc(j.error) : kb(j.done) + (j.size ? " / " + kb(j.size) : "")}</small>
+      ${j.status === "running" ? `<div class="meter"><i style="width:${j.size ? Math.min(100, (j.done / j.size) * 100) : 30}%"></i></div>` : ""}</div>`).join("")
+    : `<div class="empty">${esc(t("none"))}</div>`;
+  clearTimeout(polling);
+  if (running || $("panel").classList.contains("on")) polling = setTimeout(poll, 2000);
+}
+$("dl").onclick = () => { $("panel").classList.toggle("on"); poll(); };
+document.addEventListener("click", (e) => { if (!e.target.closest("#panel, #dl")) $("panel").classList.remove("on"); });
+poll();
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+node_modules/
+dist/
+.env
+*.env
+secrets/
+*.db
+*.sqlite3
+.pytest_cache/
+intro-voices/
+tools/puter-apps/out/
+# YanOS Edition: only hand translations and the machine cache are kept; the rest is rebuilt by build.sh
+tools/puter-apps/i18n/*/texts.json
+tools/puter-apps/i18n/*/??.json
+tools/puter-apps/i18n/*/*.hand.json
+tools/puter-apps/i18n/_hand/*.json
+!tools/puter-apps/i18n/_mt/*.json
+tools/v86-app/out/

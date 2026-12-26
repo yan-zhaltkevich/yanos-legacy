@@ -1,0 +1,54 @@
+#!/bin/bash
+# YanOS root helper. Installed to /usr/local/sbin/yanos-ctl (never run from the repo).
+# Spawned by yanos-ctl.socket (Accept=yes): reads ONE command line from the socket, answers, exits.
+# The socket is root:yanos 0660, so only the core can talk to it. Strict allow-list below:
+#   start|stop|restart <project>     -> systemctl on yanos-app@<project>.service only
+#   logs <project> [lines]           -> journalctl of that unit only
+#   core-logs [lines]                -> journalctl of yanos-core + cloudflared-yanos
+#   throttled                        -> vcgencmd get_throttled (read-only)
+#   update-now | rollback            -> start yanos-update.service / yanos-rollback.service (no wait)
+# Anything else -> exit 2. Never touches other units (e.g. the friend's game).
+set -uo pipefail
+
+finish() { echo "__exit=$1"; exit 0; }
+
+IFS=' ' read -r -t 5 action name arg extra || finish 2
+[[ -z "${extra:-}" ]] || finish 2
+
+valid_project() {
+  [[ "$1" =~ ^[a-z0-9][a-z0-9-]{0,27}$ ]] && [[ -f "/etc/systemd/system/yanos-app@$1.service.d/10-yanos.conf" ]]
+}
+valid_lines() { [[ "$1" =~ ^[0-9]{1,4}$ ]] && (( $1 >= 1 && $1 <= 2000 )); }
+
+case "$action" in
+  start|stop|restart)
+    valid_project "${name:-}" || finish 3
+    timeout 25 systemctl "$action" "yanos-app@$name.service" 2>&1
+    finish $?
+    ;;
+  logs)
+    valid_project "${name:-}" || finish 3
+    lines="${arg:-200}"; valid_lines "$lines" || finish 2
+    journalctl -u "yanos-app@$name.service" -n "$lines" --no-pager -o short-iso 2>&1
+    finish $?
+    ;;
+  core-logs)
+    lines="${name:-200}"; valid_lines "$lines" || finish 2
+    journalctl -u yanos-core.service -u cloudflared-yanos.service -n "$lines" --no-pager -o short-iso 2>&1
+    finish $?
+    ;;
+  throttled)
+    [[ -z "${name:-}" ]] || finish 2
+    vcgencmd get_throttled 2>&1
+    finish $?
+    ;;
+  update-now|rollback)
+    [[ -z "${name:-}" ]] || finish 2
+    unit=yanos-update.service; [[ "$action" == rollback ]] && unit=yanos-rollback.service
+    systemctl start --no-block "$unit" 2>&1
+    finish $?
+    ;;
+  *)
+    finish 2
+    ;;
+esac

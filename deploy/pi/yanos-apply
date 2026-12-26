@@ -1,0 +1,393 @@
+#!/usr/bin/env python3
+"""YanOS project applier. Installed to /usr/local/sbin/yanos-apply (root; never run from the repo).
+
+  yanos-apply build    <release>   build dependencies of a release (as user yanos-build, before switching)
+  yanos-apply activate <release>   write units/env/projects.json for the release that is now current,
+                                   enable/start new projects, restart changed ones (--restart)
+
+Reads projects/<name>/yanos.toml. Never touches units other than yanos-app@*.service.
+Removing a project stops/disables its unit; its data in /var/lib/yanos/<name> is kept.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import hmac
+import json
+import os
+import re
+import shlex
+import shutil
+import subprocess
+import sys
+import tomllib
+from pathlib import Path, PurePosixPath
+
+NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,27}$")  # "yp-" + name must fit a 31-char user name
+SUB_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$")
+MINIAPP_RE = re.compile(r"^[A-Za-z0-9_]{3,30}$")
+TOKEN_RE = re.compile(r"^[A-Za-z0-9_./:=@%+,-]+$")
+MEM_RE = re.compile(r"^\d{1,5}[KMG]$")
+CPU_RE = re.compile(r"^\d{1,3}%$")
+SECRET_RE = re.compile(r"^[A-Z][A-Z0-9_]{0,63}$")
+OPEN_PATH_RE = re.compile(r"^/[a-z0-9][a-z0-9_-]{0,30}/$")
+TYPES = {"web", "static", "bot-module", "worker", "external"}
+RUNTIMES = {"python", "node", "static", "none"}
+# external: a service that already runs on this Pi on its own (not started, stopped or changed by YanOS); YanOS only
+# shows it at its own subdomain behind the YanOS login, to the people the owner gives access to.
+EXTERNAL_PORTS = range(1024, 65536)
+RESERVED_SUBS = {"www", "app", "os", "admin", "api", "mail", "static", "mind-your-own-business"}
+PORT_FIRST, PORT_LAST = 7100, 7999
+NEEDS_PORT = {"web", "bot-module"}
+
+CURRENT = PurePosixPath("/opt/yanos/current")
+NODE_BIN = PurePosixPath("/opt/yanos/node/current/bin")
+SYSTEMD = Path("/etc/systemd/system")
+ETC = Path("/etc/yanos")
+BUILD_USER = "yanos-build"
+BUILD_CACHE = Path("/var/cache/yanos-build")
+# setpriv (not runuser): no PAM session, so the journal is not flooded every update cycle
+AS_BUILD = ["setpriv", f"--reuid={BUILD_USER}", f"--regid={BUILD_USER}", "--init-groups", "--"]
+
+
+class ManifestError(Exception):
+    pass
+
+
+# --- manifests -----------------------------------------------------------------------
+def load_manifest(project_dir: Path, admin_host: str = "") -> dict:
+    name = project_dir.name
+    path = project_dir / "yanos.toml"
+    try:
+        raw = tomllib.loads(path.read_text(encoding="utf-8"))
+    except (OSError, tomllib.TOMLDecodeError) as e:
+        raise ManifestError(f"{name}: cannot read yanos.toml: {e}")
+
+    def err(msg):
+        raise ManifestError(f"{name}: {msg}")
+
+    if not NAME_RE.match(name):
+        err("folder name must match ^[a-z0-9][a-z0-9-]{0,27}$")
+    if raw.get("name", name) != name:
+        err("`name` must equal the folder name")
+    ptype = raw.get("type", "web")
+    if ptype not in TYPES:
+        err(f"type must be one of {sorted(TYPES)}")
+    runtime = raw.get("runtime", "static" if ptype == "static" else "none" if ptype == "external" else "python")
+    if runtime not in RUNTIMES or (ptype == "static") != (runtime == "static") or (ptype == "external") != (runtime == "none"):
+        err("runtime must be python|node (static for type=static, none for type=external)")
+    port = None
+    if ptype == "external":
+        port = raw.get("port")
+        if not isinstance(port, int) or port not in EXTERNAL_PORTS or PORT_FIRST <= port <= PORT_LAST or port == 7000:
+            err("type=external needs `port` of the service already running on 127.0.0.1 (not a YanOS port)")
+
+    internal = bool(raw.get("internal", False))         # a web process only the core talks to (a game server)
+    if internal and ptype != "web":
+        err("internal = true is only for type=web")
+    venv = raw.get("venv", "own")
+    if venv not in ("own", "core") or (venv == "core" and runtime != "python"):
+        err('venv must be "own" or "core" (python only)')
+    app = raw.get("app", "")
+    if app and (not re.fullmatch(r"[a-z0-9]{2,20}", app) or not internal):
+        err("app must be a built-in app id and needs internal = true")
+
+    sub = ""
+    if ptype in ("web", "static", "external") and not internal:
+        sub = raw.get("subdomain", name)
+        if not SUB_RE.match(sub) or sub in RESERVED_SUBS or sub.startswith("yanos-") or \
+                (admin_host and admin_host.split(".")[0] == sub):
+            err(f"subdomain {sub!r} is invalid or reserved")
+
+    start = raw.get("start", "")
+    if ptype not in ("static", "external"):
+        tokens = shlex.split(start)
+        if not tokens or tokens[0] not in ("python", "python3", "node"):
+            err("start must begin with python or node, e.g. 'python -m app'")
+        if not all(TOKEN_RE.match(t) for t in tokens):
+            err("start contains unsupported characters")
+        if (tokens[0] == "node") != (runtime == "node"):
+            err("start command does not match runtime")
+
+    memory_max = raw.get("memory_max", "256M")
+    cpu_quota = raw.get("cpu_quota", "50%")
+    if not MEM_RE.match(memory_max) or not CPU_RE.match(cpu_quota):
+        err("memory_max like 256M, cpu_quota like 50%")
+    tg = raw.get("telegram", {})
+    mini_app = tg.get("mini_app", "")
+    if mini_app and not MINIAPP_RE.match(mini_app):
+        err("telegram.mini_app must be 3-30 chars [A-Za-z0-9_]")
+    secrets = raw.get("secrets", [])
+    if not all(isinstance(s, str) and SECRET_RE.match(s) for s in secrets):
+        err("secrets must be names like API_KEY")
+    health = raw.get("health", "/health")
+    if not health.startswith("/"):
+        err("health must be a path")
+    # paths the project opens without the YanOS login (GET only), for clients that sign in on their own, like the
+    # Android app's update checks with its personal token (projects/svoe-delo)
+    open_paths = raw.get("open_paths", [])
+    if open_paths and (ptype != "web" or internal or not isinstance(open_paths, list) or len(open_paths) > 4
+                       or not all(isinstance(x, str) and OPEN_PATH_RE.match(x) for x in open_paths)):
+        err('open_paths: up to 4 prefixes like "/app/", type=web only')
+
+    return {
+        "name": name, "title": str(raw.get("title", name))[:64], "description": str(raw.get("description", ""))[:200],
+        "icon": str(raw.get("icon", ""))[:8], "type": ptype, "runtime": runtime, "subdomain": sub,
+        "start": start, "health": health, "static_dir": raw.get("static_dir", "public"),
+        "memory_max": memory_max, "cpu_quota": cpu_quota, "idle_sleep": bool(raw.get("idle_sleep", False)),
+        "mini_app": mini_app, "commands": list(tg.get("commands", [])), "secrets": secrets,
+        "permissions": list(raw.get("permissions", [])),
+        "launcher": bool(raw.get("launcher", False)) and not internal, "category": str(raw.get("category", "apps"))[:20],
+        "port": port, "internal": internal, "venv": venv, "app": app, "open_paths": list(open_paths),
+    }
+
+
+def load_all(release: Path, admin_host: str = "") -> list[dict]:
+    root = release / "projects"
+    manifests = [load_manifest(d, admin_host) for d in sorted(root.iterdir()) if (d / "yanos.toml").is_file()] \
+        if root.is_dir() else []
+    subs = [m["subdomain"] for m in manifests if m["subdomain"]]
+    dup = {s for s in subs if subs.count(s) > 1}
+    if dup:
+        raise ManifestError(f"duplicate subdomains: {sorted(dup)}")
+    return manifests
+
+
+def assign_ports(manifests: list[dict], state: dict[str, int]) -> dict[str, int]:
+    """Keep known ports, give new projects the lowest free one. Projects without a port are dropped from state."""
+    wanted = [m["name"] for m in manifests if m["type"] in NEEDS_PORT]
+    ports = {n: p for n, p in state.items() if n in wanted}
+    used = set(ports.values())
+    for n in wanted:
+        if n not in ports:
+            port = next((p for p in range(PORT_FIRST, PORT_LAST + 1) if p not in used), None)
+            if port is None:
+                raise ManifestError("no free ports left")
+            ports[n] = port
+            used.add(port)
+    return ports
+
+
+# --- generated files -----------------------------------------------------------------
+def venv_name(m: dict) -> str:
+    return "core" if m.get("venv") == "core" else m["name"]
+
+
+def exec_start(m: dict, release: Path) -> str:
+    tokens = shlex.split(m["start"])
+    if tokens[0] in ("python", "python3"):
+        venv = release / ".venvs" / venv_name(m)
+        tokens[0] = str(CURRENT / ".venvs" / venv_name(m) / "bin/python") if venv.exists() else "/usr/bin/python3"
+    else:
+        tokens[0] = str(NODE_BIN / "node")
+    return " ".join(tokens)
+
+
+def dropin(m: dict, release: Path) -> str:
+    return "\n".join([
+        "# Generated by yanos-apply from projects/%s/yanos.toml — do not edit." % m["name"],
+        "[Service]",
+        "ExecStart=",
+        f"ExecStart={exec_start(m, release)}",
+        f"MemoryMax={m['memory_max']}",
+        f"CPUQuota={m['cpu_quota']}",
+        "",
+    ])
+
+
+def project_key_hex(master: bytes, name: str) -> str:
+    return hmac.new(master, f"user-header:{name}".encode(), hashlib.sha256).hexdigest()
+
+
+def run_env(m: dict, port: int | None, master: bytes, domain: str) -> str:
+    lines = [
+        f"YANOS_PROJECT={m['name']}",
+        f"YANOS_USER_KEY={project_key_hex(master, m['name'])}",
+        f"YANOS_DATA_DIR=/var/lib/yanos/{m['name']}",
+        f"PATH={CURRENT}/.venvs/{venv_name(m)}/bin:{NODE_BIN}:/usr/local/bin:/usr/bin:/bin",
+        "HOST=127.0.0.1",
+        "PYTHONUNBUFFERED=1",
+    ]
+    if port:
+        lines.append(f"PORT={port}")
+    if m["subdomain"]:
+        lines.append(f"YANOS_PUBLIC_URL=https://{m['subdomain']}.{domain}")
+    return "\n".join(lines) + "\n"
+
+
+def registry_entry(m: dict, port: int | None) -> dict:
+    keys = ("name", "title", "description", "icon", "type", "subdomain", "health", "static_dir", "mini_app",
+            "idle_sleep", "commands", "permissions", "secrets", "launcher", "category", "internal", "app",
+            "open_paths")
+    return {**{k: m[k] for k in keys}, "port": port}
+
+
+def write_if_changed(path: Path, content: str, mode: int = 0o644) -> bool:
+    try:
+        if path.read_text(encoding="utf-8") == content:
+            return False
+    except FileNotFoundError:
+        pass
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(content, encoding="utf-8")
+    os.chmod(tmp, mode)
+    os.replace(tmp, path)
+    return True
+
+
+# --- dependency builds (unprivileged) -------------------------------------------------
+def sh(*cmd: str, env: dict | None = None) -> None:
+    subprocess.run(cmd, check=True, env=env)
+
+
+def as_build_user(*cmd: str, cwd: Path | None = None) -> None:
+    env = f"PATH={NODE_BIN}:/usr/bin:/bin"
+    subprocess.run([*AS_BUILD, "env", "-i", env, f"HOME={BUILD_CACHE}",
+                    f"PIP_CACHE_DIR={BUILD_CACHE}/pip", f"npm_config_cache={BUILD_CACHE}/npm", *cmd],
+                   check=True, cwd=cwd)
+
+
+def build_venv(release: Path, name: str, requirements: Path, only_binary: bool = False) -> None:
+    venvs = release / ".venvs"
+    venvs.mkdir(exist_ok=True)
+    target = venvs / name
+    if target.exists():
+        shutil.rmtree(target)
+    shutil.chown(venvs, BUILD_USER, BUILD_USER)
+    try:
+        as_build_user("/usr/bin/python3", "-m", "venv", str(target))
+        as_build_user(str(target / "bin/pip"), "install", "--disable-pip-version-check", "-q",
+                      *(["--only-binary=:all:"] if only_binary else []), "-r", str(requirements))
+    finally:
+        shutil.chown(venvs, "root", "root")
+    sh("chown", "-R", "root:root", str(target))
+    print(f"  venv {name}: ok")
+
+
+def build_node(release: Path, name: str) -> None:
+    proj = release / "projects" / name
+    work = BUILD_CACHE / "work" / name
+    if work.exists():
+        shutil.rmtree(work)
+    work.mkdir(parents=True)
+    for f in ("package.json", "package-lock.json"):
+        if (proj / f).exists():
+            shutil.copy(proj / f, work / f)
+    sh("chown", "-R", f"{BUILD_USER}:{BUILD_USER}", str(work))
+    cmd = "ci" if (work / "package-lock.json").exists() else "install"
+    as_build_user(str(NODE_BIN / "npm"), cmd, "--omit=dev", "--ignore-scripts", "--no-audit", "--no-fund", cwd=work)
+    if (proj / "node_modules").exists():
+        shutil.rmtree(proj / "node_modules")
+    if (work / "node_modules").exists():
+        shutil.move(str(work / "node_modules"), str(proj / "node_modules"))
+        sh("chown", "-R", "root:root", str(proj / "node_modules"))
+    shutil.rmtree(work)
+    print(f"  node_modules {name}: ok")
+
+
+def cmd_build(release: Path, admin_host: str) -> None:
+    print(f"build {release}")
+    build_venv(release, "core", release / "core/requirements.txt", only_binary=True)
+    for m in load_all(release, admin_host):
+        proj = release / "projects" / m["name"]
+        if m["runtime"] == "python" and m.get("venv") != "core" and (proj / "requirements.txt").is_file():
+            build_venv(release, m["name"], proj / "requirements.txt")
+        elif m["runtime"] == "node" and (proj / "package.json").is_file():
+            build_node(release, m["name"])
+
+
+# --- activate ----------------------------------------------------------------------
+def systemctl(*args: str, check: bool = True) -> subprocess.CompletedProcess:
+    return subprocess.run(["systemctl", *args], check=check, capture_output=True, text=True)
+
+
+def read_master() -> bytes:
+    for line in (ETC / "secrets/core.env").read_text().splitlines():
+        if line.startswith("YANOS_MASTER_KEY="):
+            return bytes.fromhex(line.split("=", 1)[1].strip().strip("'\""))
+    raise SystemExit("YANOS_MASTER_KEY not found in /etc/yanos/secrets/core.env")
+
+
+def read_core_toml() -> dict:
+    return tomllib.loads((ETC / "core.toml").read_text(encoding="utf-8"))
+
+
+def cmd_activate(release: Path, restart: bool) -> None:
+    core = read_core_toml()
+    domain, admin_host = core["domain"], core["admin_host"]
+    manifests = load_all(release, admin_host)
+    master = read_master()
+    ports_file = ETC / "ports.json"
+    state = json.loads(ports_file.read_text()) if ports_file.exists() else {}
+    ports = assign_ports(manifests, state)
+    write_if_changed(ports_file, json.dumps(ports, indent=2, sort_keys=True) + "\n")
+
+    changed, present = set(), set()
+    for m in manifests:
+        if m["type"] in ("static", "external"):          # nothing to run: files, or a service that runs on its own
+            continue
+        name = m["name"]
+        present.add(name)
+        a = write_if_changed(SYSTEMD / f"yanos-app@{name}.service.d/10-yanos.conf", dropin(m, release))
+        b = write_if_changed(ETC / f"run/{name}.env", run_env(m, ports.get(name), master, domain), 0o600)
+        if a or b:
+            changed.add(name)
+
+    # Projects that disappeared: stop + disable, keep data.
+    for d in SYSTEMD.glob("yanos-app@*.service.d"):
+        name = d.name[len("yanos-app@"):-len(".service.d")]
+        if name not in present:
+            print(f"  removed project {name}: stop + disable (data kept in /var/lib/yanos/{name})")
+            systemctl("disable", "--now", f"yanos-app@{name}.service", check=False)
+            shutil.rmtree(d)
+            (ETC / f"run/{name}.env").unlink(missing_ok=True)
+
+    registry = {"projects": [registry_entry(m, m["port"] if m["type"] == "external" else ports.get(m["name"])) for m in manifests]}
+    write_if_changed(ETC / "projects.json", json.dumps(registry, indent=2, ensure_ascii=False) + "\n")
+    systemctl("daemon-reload")
+
+    for name in sorted(present):
+        unit = f"yanos-app@{name}.service"
+        enabled = systemctl("is-enabled", unit, check=False).stdout.strip() == "enabled"
+        if not enabled:
+            systemctl("enable", unit)
+            systemctl("start", unit, check=False)
+            print(f"  {name}: new -> enabled + started")
+        elif restart or name in changed:
+            # --restart: a release was switched in. Running projects pick up the new code; failed ones get
+            # another chance (e.g. after a rollback). Projects the owner stopped on purpose stay stopped.
+            state = systemctl("is-active", unit, check=False).stdout.strip()
+            if state in ("active", "activating", "failed"):
+                systemctl("reset-failed", unit, check=False)
+                systemctl("restart", unit, check=False)
+                print(f"  {name}: restarted (was {state})")
+    print(f"activate ok: {len(manifests)} project(s)")
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="yanos-apply")
+    ap.add_argument("command", choices=["build", "activate", "check"])
+    ap.add_argument("release", type=Path)
+    ap.add_argument("--restart", action="store_true", help="restart running projects after activate")
+    args = ap.parse_args(argv)
+    release = args.release.resolve()
+    try:
+        if args.command == "check":
+            for m in load_all(release):
+                print(f"  {m['name']}: {m['type']}/{m['runtime']} ok")
+        elif args.command == "build":
+            cmd_build(release, read_core_toml().get("admin_host", ""))
+        else:
+            cmd_activate(release, args.restart)
+    except ManifestError as e:
+        print(f"manifest error: {e}", file=sys.stderr)
+        return 3
+    except subprocess.CalledProcessError as e:
+        print(f"command failed: {e}", file=sys.stderr)
+        return 4
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

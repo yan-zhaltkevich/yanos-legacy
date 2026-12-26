@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "about": "What a game made with YanOS Studio needs, where each part runs and how the parts pass work to each other. Agents read this (studio_doctor) to know what to install on a computer.",
+  "pipeline": [
+    "Idea and art style → Studio project (studio_project): the style goes into every prompt.",
+    "2D art, concepts, textures, icons, model sheets → the person's own Gemini (nano banana) or ChatGPT in Chrome; the YanOS Studio extension types the prompt and brings the picture into the project (studio_generate_image).",
+    "3D: a 'turnaround' sheet → TRELLIS (picture → .glb) or modelling in Blender (Claude drives it through Blender MCP) → rig and animations from Mixamo → .glb into the project (studio_upload).",
+    "Sounds and music: game sounds (studio_sfx) and songs in the Studio composer or by the agent (studio_music); bigger songs with ACE-Step on the computer; speech with Kokoro / Piper (studio_tts).",
+    "The game: a Godot 4 project (start from godot-template); studio_download syncs the project's files into assets/yanos/<project>; Claude writes the GDScript.",
+    "Builds: GitHub Actions exports the Android APK (and desktop / web builds); never on the Raspberry Pi."
+  ],
+  "where": {
+    "yanos": "The Studio page, the project files and their history, the job queue, the composer and synth, checks, export. Runs on the Pi: light work only.",
+    "browser": "Gemini / ChatGPT with the person's own subscription, through the YanOS Studio extension. Mixamo. Optional online demos of 3D models.",
+    "computer": "Godot, Blender, local AI models (3D, music, speech), Claude Code with the yanos-studio MCP server.",
+    "cloud_ci": "GitHub Actions: APK and other builds of the game."
+  },
+  "tools": [
+    {"id": "node", "name": "Node.js 18+", "role": "Runs the yanos-studio MCP server and the installer.", "license": "MIT", "where": "computer", "required": true,
+     "install": {"mac": "brew install node", "windows": "winget install OpenJS.NodeJS.LTS", "linux": "sudo apt install nodejs npm"}, "check": "node"},
+    {"id": "claude", "name": "Claude Code", "role": "The agent: writes the game code, drives Blender and Studio through MCP.", "where": "computer", "required": true,
+     "install": {"all": "npm install -g @anthropic-ai/claude-code"}, "check": "claude"},
+    {"id": "godot", "name": "Godot Engine 4", "role": "The game engine: 3D and 2D, skeletal animation with blending (AnimationTree), physics, UI, shaders; exports to Android, iOS, Windows, macOS, Linux and the web.", "license": "MIT", "where": "computer", "required": true,
+     "install": {"mac": "brew install --cask godot", "windows": "winget install GodotEngine.GodotEngine", "linux": "flatpak install flathub org.godotengine.Godot"}, "url": "https://godotengine.org/download", "check": "godot"},
+    {"id": "android", "name": "Android export for Godot", "role": "Building the APK on the computer for quick tests on a phone: JDK 17, Android SDK (platform-tools, build-tools, a platform), Godot export templates (Editor → Manage Export Templates). CI builds release APKs without this.", "where": "computer",
+     "install": {"mac": "brew install openjdk@17 && brew install --cask android-commandlinetools", "windows": "winget install EclipseAdoptium.Temurin.17.JDK && winget install Google.AndroidStudio", "linux": "sudo apt install openjdk-17-jdk && (Android command-line tools from developer.android.com)"},
+     "url": "https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_android.html", "check": "java"},
+    {"id": "blender", "name": "Blender", "role": "3D modelling, sculpting, UV, materials, rigging, animation, baking; exports .glb for Godot.", "license": "GPL (the models you make are yours)", "where": "computer",
+     "install": {"mac": "brew install --cask blender", "windows": "winget install BlenderFoundation.Blender", "linux": "sudo snap install blender --classic"}, "check": "blender"},
+    {"id": "blender-mcp", "name": "Blender MCP", "role": "Claude drives Blender directly: makes and edits objects, materials and scenes, runs Python inside Blender.", "license": "MIT", "where": "computer",
+     "install": {"all": "install uv (docs.astral.sh/uv), then: claude mcp add blender -- uvx blender-mcp ; in Blender install the project's addon.py and press «Connect to Claude»"}, "url": "https://github.com/ahujasid/blender-mcp", "check": "uvx"},
+    {"id": "trellis", "name": "TRELLIS", "role": "A picture (a Studio 'turnaround' sheet) → a textured 3D model (.glb). Clean it up in Blender afterwards.", "license": "MIT", "where": "computer with an NVIDIA GPU (16 GB+), or its free online demo on Hugging Face",
+     "url": "https://github.com/microsoft/TRELLIS", "note": "Hunyuan3D is good too, but its licence does not allow use in the EU, the UK and South Korea."},
+    {"id": "mixamo", "name": "Mixamo", "role": "Automatic rig for humanoid characters and hundreds of animations (idle, walk, run, attack, hit, die); FBX into Blender, then .glb into Godot.", "license": "free with an Adobe account, royalty-free in games", "where": "browser", "url": "https://www.mixamo.com"},
+    {"id": "kokoro", "name": "Kokoro TTS (kokoro-js)", "role": "Speech in English, Spanish, French, Italian, Portuguese, Japanese, Chinese and Hindi, on the CPU (studio_tts).", "license": "Apache-2.0", "where": "computer",
+     "install": {"all": "cd ~/.yanos-studio/mcp && npm i kokoro-js"}, "size": "about 90 MB, downloaded on first use"},
+    {"id": "piper", "name": "Piper TTS", "role": "Speech in Russian, Polish, Ukrainian and many other languages, on the CPU (studio_tts).", "license": "GPL-3.0 program; every voice has its own licence, check it before shipping", "where": "computer",
+     "install": {"all": "pip install piper-tts ; put a voice (.onnx and .onnx.json) from huggingface.co/rhasspy/piper-voices into ~/.yanos-studio/voices"}, "check": "piper"},
+    {"id": "ace-step", "name": "ACE-Step", "role": "Whole songs (instrumental or with vocals) from a text description and lyrics.", "license": "Apache-2.0", "where": "computer with a GPU (NVIDIA or Apple Silicon)", "url": "https://github.com/ace-step/ACE-Step"},
+    {"id": "stable-audio-open-small", "name": "Stable Audio Open Small", "role": "Sound effects and short loops from text.", "license": "Stability AI Community License (free below $1M yearly revenue)", "where": "computer", "url": "https://huggingface.co/stabilityai/stable-audio-open-small"},
+    {"id": "material-maker", "name": "Material Maker", "role": "PBR materials (normal, roughness, height maps) from Studio textures.", "license": "MIT", "where": "computer", "url": "https://www.materialmaker.org"}
+  ],
+  "godot_template": "godot-template/: a Godot 4 starter for an isometric 3D action game on phones (tap to move and attack, a following camera, enemies, health, loot) that loads the Studio project's files from assets/yanos/.",
+  "ci": "godot-template/.github/workflows/android.yml builds a debug APK on every push of the game's own repository."
+}
