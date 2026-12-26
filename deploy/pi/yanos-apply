@@ -36,7 +36,7 @@ RUNTIMES = {"python", "node", "static", "none"}
 # external: a service that already runs on this Pi on its own (not started, stopped or changed by YanOS); YanOS only
 # shows it at its own subdomain behind the YanOS login, to the people the owner gives access to.
 EXTERNAL_PORTS = range(1024, 65536)
-RESERVED_SUBS = {"www", "app", "os", "admin", "api", "mail", "static", "mind-your-own-business"}
+RESERVED_SUBS = {"www", "app", "os", "admin", "api", "mail", "static"}
 PORT_FIRST, PORT_LAST = 7100, 7999
 NEEDS_PORT = {"web", "bot-module"}
 

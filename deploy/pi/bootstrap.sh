@@ -3,17 +3,16 @@
 #
 #   sudo bash deploy/pi/bootstrap.sh
 #
-# Never touches: myob.* (friend's game), the shared cloudflared.service and its config,
-# /opt/myob, ports 8000/8001. Aborts instead of upgrading already-installed packages.
+# Never touches a shared cloudflared.service or other services on the host. Aborts instead of upgrading already-installed packages.
 #
 # Env overrides:
 #   YANOS_DOMAIN   (default example.com)
-#   CF_ORIGINCERT  (default /home/ligo6/.cloudflared/cert.pem — from `cloudflared tunnel login`)
+#   CF_ORIGINCERT  (default ~$SUDO_USER/.cloudflared/cert.pem — from `cloudflared tunnel login`)
 #   YANOS_TUNNEL   (default yanos)
 set -euo pipefail
 
 DOMAIN="${YANOS_DOMAIN:-example.com}"
-CF_ORIGINCERT="${CF_ORIGINCERT:-/home/ligo6/.cloudflared/cert.pem}"
+CF_ORIGINCERT="${CF_ORIGINCERT:-$(getent passwd "${SUDO_USER:-root}" | cut -d: -f6)/.cloudflared/cert.pem}"
 TUNNEL="${YANOS_TUNNEL:-yanos}"
 CORE_PORT=7000
 CF_DIR=/etc/yanos/cloudflared
@@ -28,15 +27,12 @@ die()  { echo "!!! $*" >&2; exit 1; }
 
 [[ $EUID -eq 0 ]] || die "run with sudo"
 
-game_check() {
-  local local_code public_code state
-  local_code=$(curl -s -o /dev/null -m 5 -w '%{http_code}' http://127.0.0.1:8000/api/health || true)
-  public_code=$(curl -s -o /dev/null -m 10 -w '%{http_code}' "https://mind-your-own-business.$DOMAIN/api/health" || true)
-  state=$(systemctl is-active myob.service || true)
-  echo "    myob.service=$state  local=$local_code  public=$public_code"
+game_check() {   # optional: set YANOS_WATCH_UNIT to a service on the same host that must keep running
+  [[ -n "${YANOS_WATCH_UNIT:-}" ]] || return 0
+  echo "    $YANOS_WATCH_UNIT=$(systemctl is-active "$YANOS_WATCH_UNIT" || true)"
 }
 
-log "game state BEFORE"; game_check
+log "other services BEFORE"; game_check
 
 # --- 1. packages -----------------------------------------------------------
 log "packages: ${PKGS[*]}"
@@ -48,7 +44,7 @@ if ((${#missing[@]})); then
   # An upgrade looks like "Inst pkg [old-version] (new-version ...)"; a fresh install has no "[...]" after the name.
   upgrades=$(apt-get install -s --no-install-recommends "${missing[@]}" | awk '/^Inst [^ ]+ \[/{print $2}' | xargs)
   [[ -z "$upgrades" ]] || die "installing would UPGRADE existing packages: $upgrades — stopping, ask the owner"
-  # needrestart must not restart running services (myob).
+  # needrestart must not restart running services.
   NEEDRESTART_SUSPEND=1 NEEDRESTART_MODE=l DEBIAN_FRONTEND=noninteractive \
     apt-get install -y -qq --no-install-recommends "${missing[@]}"
 else
@@ -155,5 +151,5 @@ sleep 6
 systemctl is-active cloudflared-yanos.service || { journalctl -u cloudflared-yanos -n 30 --no-pager; die "tunnel service not active"; }
 journalctl -u cloudflared-yanos -n 50 --no-pager | grep -c "Registered tunnel connection" | xargs -I{} echo "    connections registered: {}" || true
 
-log "game state AFTER"; game_check
+log "other services AFTER"; game_check
 log "done"

@@ -1,8 +1,10 @@
 # YanOS (legacy) — a personal operating system in the browser, self-hosted on a Raspberry Pi
 
-> **Status: archived (December 2026).** This is the first version of YanOS, kept here as open source for anyone
-> who wants to read it, learn from it or take parts of it. It is no longer running or maintained. The next YanOS is
-> a new, much smaller project built for Firebase and Telegram.
+> **Status: retired (December 2026), open for contributions.** This is the first version of YanOS, published as open
+> source for anyone who wants to run it, learn from it or take parts of it. It no longer runs as a service and its
+> author has moved on to the next YanOS (a new, smaller project on Firebase), but pull requests are welcome.
+
+**[Run your own →](SELF_HOSTING.md)** · **[Contribute →](CONTRIBUTING.md)** · MIT License
 
 YanOS was an experiment: *what if a small group of friends had their own "Google" — files, music, apps and games —
 running on a $60 computer at home, opened from any phone or laptop, signed in with Telegram?*
@@ -20,6 +22,19 @@ themselves on the Pi and roll back on failure.
   <img src="site/shots/en/games-phone.webp" width="24%" alt="Game Center">
   <img src="site/shots/en/settings-phone.webp" width="24%" alt="Settings">
 </p>
+
+## A look around
+
+| Home | Apps | To-do |
+|---|---|---|
+| ![](site/shots/en/home-desk.webp) | ![](site/shots/en/apps-desk.webp) | ![](site/shots/en/todo-desk.webp) |
+| **Notes** | **Calendar** | **Finance** |
+| ![](site/shots/en/notes-desk.webp) | ![](site/shots/en/calendar-desk.webp) | ![](site/shots/en/finance-desk.webp) |
+| **Nutrition** | **Game Center** | **Settings** |
+| ![](site/shots/en/calories-desk.webp) | ![](site/shots/en/games-desk.webp) | ![](site/shots/en/settings-desk.webp) |
+
+*Screenshots of a demo account with made-up data. The interface also speaks Polish, Russian and Ukrainian
+(`site/shots/pl`, `ru`, `uk`).*
 
 ## What it could do
 
@@ -116,13 +131,18 @@ YANOS_CONFIG=/tmp/yanos.toml YANOS_MASTER_KEY=$(python3 -c 'import secrets;print
 BOT_TOKEN=<your bot token> .venv/bin/python -m yanos_core
 ```
 
-For a real server, `deploy/pi/install.sh` sets everything up on Raspberry Pi OS (see the comments at its top).
+For a real server with your own domain, Telegram bot and automatic updates, follow **[SELF_HOSTING.md](SELF_HOSTING.md)**.
 
 ## What is not here
 
 This public copy has a fresh history and leaves out everything that was not ours to publish or not public by
 nature: the servers of friends' games and of private business projects, all user data, secrets and server
 addresses. Tests that needed those projects are skipped.
+
+## Contributing
+
+Fixes, new app ports, translations and docs are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). Security issues:
+[SECURITY.md](SECURITY.md).
 
 ## Credits and licences
 

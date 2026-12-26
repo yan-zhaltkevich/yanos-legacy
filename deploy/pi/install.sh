@@ -8,7 +8,7 @@
 # 3. copies the tree into /opt/yanos/releases/<id>, builds dependencies as yanos-build
 # 4. switches /opt/yanos/current, applies projects, restarts yanos-core, checks health
 # 5. on failure switches back to the previous release
-# Requires bootstrap.sh to have run. Never touches the friend's game or the shared cloudflared.
+# Requires bootstrap.sh to have run. Never touches other services or a shared cloudflared.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -30,7 +30,7 @@ done
 id yanos &>/dev/null || die "run deploy/pi/bootstrap.sh first"
 [[ -f "$SRC/core/yanos_core/app.py" ]] || die "source tree not found at $SRC"
 
-log "game state BEFORE"; game_check
+log "other services BEFORE"; game_check
 
 # --- 1. root tools + units --------------------------------------------------------
 log "root tools -> /usr/local/sbin"
@@ -65,7 +65,7 @@ EOF
   echo "    created $CORE_TOML"
 fi
 grep -q '^\[update\]' "$CORE_TOML" || \
-  printf '\n[update]\nrepo = "%s"\n' "${YANOS_REPO:-git@github.com:yan-zhaltkevich/YanOS.git}" >> "$CORE_TOML"
+  printf '\n[update]\nrepo = "%s"\n' "${YANOS_REPO:-git@github.com:yan-zhaltkevich/yanos-legacy.git}" >> "$CORE_TOML"
 ADMIN_HOST=$(python3 -c 'import tomllib; print(tomllib.load(open("/etc/yanos/core.toml","rb"))["admin_host"])')
 
 CORE_ENV=/etc/yanos/secrets/core.env
@@ -152,6 +152,6 @@ else
   echo "    $(cat "$DEPLOY/id_ed25519.pub")"
 fi
 
-log "game state AFTER"; game_check
+log "other services AFTER"; game_check
 grep -q '^BOT_TOKEN=' "$CORE_ENV" || echo "!!  BOT_TOKEN not set yet: sudo yanos-set-secret core BOT_TOKEN"
 log "done — admin: https://$ADMIN_HOST/"

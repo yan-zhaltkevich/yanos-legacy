@@ -42,7 +42,7 @@ RestrictSUIDSGID=yes
 LockPersonality=yes
 SystemCallArchitectures=native
 RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
-InaccessiblePaths=-/etc/yanos/secrets -/etc/yanos/run -/etc/yanos/cloudflared -/var/lib/yanos/core -/opt/myob
+InaccessiblePaths=-/etc/yanos/secrets -/etc/yanos/run -/etc/yanos/cloudflared -/var/lib/yanos/core
 UMask=0077
 
 [Install]
